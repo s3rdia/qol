@@ -83,7 +83,14 @@ It is recommended to let format names end with a dot to make them stand out.</p>
 
 <dl><dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>List all the desired recodings/recoding ranges. Every element containsa text for
-the new category name and the values/value ranges which should be recoded into this new category.</p></dd>
+the new category name and the values/value ranges which should be recoded into this new category.
+The keyword <code>.copy</code> can be used as a category name to keep the passed values unchanged
+as labels, e.g. <code>".copy" = 15:34</code> creates the same rows as
+<code>data.frame(value = 15:34, label = as.character(15:34))</code>.</p>
+<p>The keyword <code>.total</code> can be used as a value to include all unique values of the
+variable the format is applied to. In <code>interval_format()</code> it is a shortcut for
+<code>c("low", "high")</code>. In <code>discrete_format()</code> it is resolved when the format is
+applied, because the values of the variable are only known at that point.</p></dd>
 
 
 <dt id="arg-as-character">as_character<a class="anchor" aria-label="anchor" href="#arg-as-character"></a></dt>
@@ -192,6 +199,27 @@ complex outputs at the same time.</p>
 <span>    <span class="st">"under 18"</span>       <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">17</span>,</span>
 <span>    <span class="st">"18 to under 25"</span> <span class="op">=</span> <span class="fl">18</span><span class="op">:</span><span class="fl">24</span>,</span>
 <span>    <span class="st">"25 to under 55"</span> <span class="op">=</span> <span class="st">"other"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Use ".copy" to keep values unchanged as labels. The keyword may be used</span></span>
+<span><span class="co"># multiple times to fill gaps between named categories.</span></span>
+<span><span class="va">age.</span> <span class="op">&lt;-</span> <span class="fu">discrete_format</span><span class="op">(</span></span>
+<span>    <span class="st">"under 15"</span>       <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">14</span>,</span>
+<span>    <span class="st">".copy"</span>          <span class="op">=</span> <span class="fl">15</span><span class="op">:</span><span class="fl">34</span>,</span>
+<span>    <span class="st">"35 to under 55"</span> <span class="op">=</span> <span class="fl">35</span><span class="op">:</span><span class="fl">54</span>,</span>
+<span>    <span class="st">".copy"</span>          <span class="op">=</span> <span class="fl">55</span><span class="op">:</span><span class="fl">64</span>,</span>
+<span>    <span class="st">"65 and older"</span>   <span class="op">=</span> <span class="fl">65</span><span class="op">:</span><span class="fl">99</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Use ".total" to include all values of the variable the format is applied to.</span></span>
+<span><span class="co"># In interval formats it is a shortcut for c("low", "high"). In discrete</span></span>
+<span><span class="co"># formats it is resolved when the format is applied.</span></span>
+<span><span class="va">sex.</span> <span class="op">&lt;-</span> <span class="fu">discrete_format</span><span class="op">(</span></span>
+<span>    <span class="st">"Total"</span>  <span class="op">=</span> <span class="st">".total"</span>,</span>
+<span>    <span class="st">"Male"</span>   <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>    <span class="st">"Female"</span> <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">income.</span> <span class="op">&lt;-</span> <span class="fu">interval_format</span><span class="op">(</span></span>
+<span>    <span class="st">"Total"</span>     <span class="op">=</span> <span class="st">".total"</span>,</span>
+<span>    <span class="st">"below 500"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"low"</span>, <span class="fl">500</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># With interval formats you can also use the keywords "low" and "high" to</span></span>
 <span><span class="co"># catch everything from the lowest to the highest values, in case one doesn't</span></span>

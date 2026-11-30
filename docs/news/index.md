@@ -48,6 +48,20 @@
 - [`multi_join()`](https://s3rdia.github.io/qol/reference/multi_join.md):
   Unquoted variables in the `on` parameter can now refer to parameters
   of an enclosing custom function. (25.11.2026)
+- [`rename_multi()`](https://s3rdia.github.io/qol/reference/rename_multi.md):
+  New `copy` parameter adds renamed copies of the old variables instead
+  of renaming the originals. (30.11.2026)
+- [`discrete_format()`](https://s3rdia.github.io/qol/reference/formats.md):
+  New `.copy` keyword adds provided values as labels. (30.11.2026)
+- [`discrete_format()`](https://s3rdia.github.io/qol/reference/formats.md),
+  [`interval_format()`](https://s3rdia.github.io/qol/reference/formats.md):
+  New `.total` keyword includes all values of the variable the format is
+  applied to. In
+  [`interval_format()`](https://s3rdia.github.io/qol/reference/formats.md)
+  it behaves like `c("low", "high")`, in
+  [`discrete_format()`](https://s3rdia.github.io/qol/reference/formats.md)
+  it is resolved to the unique values of the variable when the format is
+  applied. (30.11.2026)
 
 #### Changed functionality
 
@@ -129,6 +143,9 @@
 - Argument conversion: Unevaluated function parameters are now inspected
   without forcing promises, preventing promise evaluation warnings.
   (25.11.2026)
+- [`any_table()`](https://s3rdia.github.io/qol/reference/any_table.md):
+  `var_labels` no longer overwrite value expressions when a variable
+  name is identical to a value expression. (30.11.2026)
 
 #### Optimization
 

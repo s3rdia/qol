@@ -46,7 +46,7 @@ names in one go.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">rename_multi</span><span class="op">(</span><span class="va">data_frame</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">rename_multi</span><span class="op">(</span><span class="va">data_frame</span>, <span class="va">...</span>, copy <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -60,6 +60,11 @@ names in one go.</p>
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Pass in variables to be renamed in the form: "old_var" = "new_var".
 Macro variables can be used for both sides, e.g. "&amp;old_var" = "&amp;new_var".</p></dd>
+
+
+<dt id="arg-copy">copy<a class="anchor" aria-label="anchor" href="#arg-copy"></a></dt>
+<dd><p>FALSE by default. If TRUE creates a copy of the old variables first
+and then renames the copies instead of the original variables.</p></dd>
 
 </dl></div>
     <div class="section level2">

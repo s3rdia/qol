@@ -6,7 +6,7 @@ new variable names in one go.
 ## Usage
 
 ``` r
-rename_multi(data_frame, ...)
+rename_multi(data_frame, ..., copy = FALSE)
 ```
 
 ## Arguments
@@ -20,6 +20,11 @@ rename_multi(data_frame, ...)
   Pass in variables to be renamed in the form: "old_var" = "new_var".
   Macro variables can be used for both sides, e.g. "&old_var" =
   "&new_var".
+
+- copy:
+
+  FALSE by default. If TRUE creates a copy of the old variables first
+  and then renames the copies instead of the original variables.
 
 ## Value
 
