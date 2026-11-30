@@ -29,6 +29,44 @@ expect_equal(nrow(sex.), 4, info = "Create discrete multilabel")
 expect_equal(ncol(sex.), 2, info = "Create discrete multilabel")
 
 
+# .copy keyword sets original values as labels
+copy. <- discrete_format(
+    "under 15"     = 0:14,
+    ".copy"        = 15:16,
+    "17 and older" = 17:18,
+    ".copy"        = 19:20)
+
+expect_equal(copy.[["label"]], c(rep("under 15", 15), "15", "16", rep("17 and older", 2), "19", "20"),
+             info = ".copy keyword sets original values as labels")
+
+
+# .total keyword in discrete formats is resolved into all possible variable values
+total_discrete. <- discrete_format("Total" = ".total")
+
+expect_equal(total_discrete.[["value"]], ".total",
+             info = ".total keyword in discrete formats is resolved into all possible variable values")
+
+total_df <- data.frame(x = c(1, 2, 3, NA))
+
+total_result <- total_df |> recode_multi(x = total_discrete.)
+
+expect_equal(as.character(total_result[["x"]]), c("Total", "Total", "Total", NA),
+             info = ".total keyword in discrete formats is resolved into all possible variable values")
+
+
+# .total keyword in interval formats covers the whole range
+total_interval. <- interval_format(
+    "Total"   = ".total",
+    "below 2" = 0:1)
+
+total_interval_reference <- interval_format(
+    "Total"   = c("low", "high"),
+    "below 2" = 0:1)
+
+expect_equal(total_interval., total_interval_reference,
+             info = ".total keyword in interval formats covers the whole range")
+
+
 # Create single interval label
 income. <- interval_format(
     "below 500"          =    0:500,

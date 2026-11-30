@@ -155,6 +155,9 @@ split_by <- function(data_frame,
     # Resolve macro variables in the variable names of the provided formats
     names(formats_list) <- apply_macro(names(formats_list))
 
+    # Resolve ".total" keywords in discrete formats
+    formats_list <- expand_total_formats(data_frame, formats_list)
+
     if (length(formats_list) > 0){
         #-------------------------------------------------------------------------#
         monitor_df <- NULL |> monitor_start("Applying formats", "Formats")

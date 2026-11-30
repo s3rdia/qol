@@ -255,6 +255,9 @@ summarise_plus <- function(data_frame,
         }
     }
 
+    # Resolve ".total" keywords in discrete formats
+    formats <- expand_total_formats(data_frame, formats)
+
     # Look up variable names in format data frame to check whether there is an
     # interval or discrete format
     flag_interval <- FALSE

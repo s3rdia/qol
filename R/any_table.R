@@ -517,6 +517,9 @@ any_table <- function(data_frame,
         }
     }
 
+    # Resolve ".total" keywords in discrete formats
+    formats <- expand_total_formats(data_frame, formats)
+
     # Apply macros to save path and file
     if (!is.null(style[["save_path"]])){
         style[["save_path"]] <- macro(style[["save_path"]])
@@ -2947,12 +2950,13 @@ set_statistic_labels <- function(column_header, stat_labels){
 #' @param column_header The complete column multi header.
 #' @param var_labels A list in which is specified which label should be printed for
 #' which variable instead of the variable name.
+#' @param rows Row indices of the header to which the labels should be applied.
 #'
 #' @return
 #' Returns a multi layered column header with replaced variable texts.
 #'
 #' @noRd
-set_col_variable_labels <- function(column_header, var_labels){
+set_col_variable_labels <- function(column_header, var_labels, rows = NULL){
     if (length(var_labels) == 0){
         return(column_header)
     }
@@ -2971,6 +2975,22 @@ set_col_variable_labels <- function(column_header, var_labels){
     # the following variables with the same base name.
     var_labels <- var_labels[order(nchar(names(var_labels)), decreasing = TRUE)]
 
+    # Only the requested header rows are real label targets. This prevents that
+    # a value variable name, which also appears as a column expression, gets
+    # replaced in the expression rows as well.
+    if (is.null(rows)){
+        target_rows <- seq_len(nrow(as.matrix(column_header)))
+    }
+    else{
+        target_rows <- intersect(rows, seq_len(nrow(as.matrix(column_header))))
+    }
+
+    if (length(target_rows) == 0){
+        return(column_header)
+    }
+
+    target <- as.matrix(column_header[target_rows, , drop = FALSE])
+
     # Loop through all provided labels
     for (i in seq_along(var_labels)){
         name  <- names(var_labels)[i]
@@ -2982,8 +3002,10 @@ set_col_variable_labels <- function(column_header, var_labels){
         }
 
         # Replace variable texts with provided labels
-        column_header[,] <- gsub(paste0("^", name, "$"), label, as.matrix(column_header))
+        target[] <- gsub(paste0("^", name, "$"), label, target)
     }
+
+    column_header[target_rows, ] <- target
 
     # If header only consists of one row it gets converted to a vector when using gsub above.
     # In case this happens, convert the vector back into a one row data frame.
@@ -3080,8 +3102,10 @@ build_multi_header <- function(var_names,
     # be output to Excel with their unaltered name.
     header_matrix <- sub("\\.dup[0-9]+$", "", header_matrix)
 
-    # Replace variable texts with custom labels
-    header_matrix <- header_matrix |> set_col_variable_labels(var_labels)
+    # Replace value variable names with custom labels. Column variable names are
+    # already labeled in any_header above. Expression rows must not be touched,
+    # because they can carry the same text as a value variable name.
+    header_matrix <- header_matrix |> set_col_variable_labels(var_labels, rows = 1)
 
     # Make sure header_matrix is treated as a matrix, even though there can be only one row
     if (is.null(dim(header_matrix))){

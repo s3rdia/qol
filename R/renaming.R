@@ -334,6 +334,8 @@ replace_except <- function(vector,
 #' @param data_frame The data frame which contains the variable names to be renamed.
 #' @param ... Pass in variables to be renamed in the form: "old_var" = "new_var".
 #'            Macro variables can be used for both sides, e.g. "&old_var" = "&new_var".
+#' @param copy FALSE by default. If TRUE creates a copy of the old variables first
+#' and then renames the copies instead of the original variables.
 #'
 #' @return
 #' Returns a data_frame with renamed variables.
@@ -372,7 +374,7 @@ replace_except <- function(vector,
 #' new_names_df <- my_data |> rename_multi("&old_var" = "&new_var")
 #'
 #' @export
-rename_multi <- function(data_frame, ...){
+rename_multi <- function(data_frame, ..., copy = FALSE){
     # Measure the time
     print_start_message(suppress = TRUE)
 
@@ -467,7 +469,17 @@ rename_multi <- function(data_frame, ...){
 
     # Rename all variables in one go
     if (length(new_names) > 0 && length(old_names) > 0){
-        data_frame <- data_frame |> collapse::frename(stats::setNames(old_names, new_names))
+        if (!copy){
+            data_frame <- data_frame |> collapse::frename(stats::setNames(old_names, new_names))
+        }
+        else{
+            # Copy the old variables and rename them
+            var_copies        <- data_frame[old_names]
+            names(var_copies) <- new_names
+
+            # Add the renamed copies back to the data frame
+            collapse::add_vars(data_frame) <- var_copies
+        }
     }
 
     print_closing()

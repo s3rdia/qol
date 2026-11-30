@@ -117,6 +117,9 @@ recode. <- function(data_frame,
     # Resolve macro variables in the variable names of the provided formats
     names(formats) <- apply_macro(names(formats))
 
+    # Resolve ".total" keywords in discrete formats
+    formats <- expand_total_formats(data_frame, formats)
+
     ###########################################################################
     # Recode
     ###########################################################################
@@ -308,6 +311,9 @@ recode_multi <- function(data_frame, ..., convert = TRUE){
 
     # Resolve macro variables in the variable names of the provided formats
     names(formats) <- apply_macro(names(formats))
+
+    # Resolve ".total" keywords in discrete formats
+    formats <- expand_total_formats(data_frame, formats)
 
     # Get information from ... list
     variables <- names(formats)

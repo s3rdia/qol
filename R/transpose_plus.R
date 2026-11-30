@@ -253,6 +253,9 @@ transpose_plus <- function(data_frame,
         }
     }
 
+    # Resolve ".total" keywords in discrete formats
+    formats <- expand_total_formats(data_frame, formats)
+
     # Values can be a named list with a single entry. The list name then determines
     # the name of the id variable and the vector provides custom value expressions
     # for it.

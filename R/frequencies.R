@@ -235,6 +235,9 @@ frequencies <- function(data_frame,
         }
     }
 
+    # Resolve ".total" keywords in discrete formats
+    formats <- expand_total_formats(data_frame, formats)
+
     # Apply macros to save path and file
     if (!is.null(style[["save_path"]])){
         style[["save_path"]] <- macro(style[["save_path"]])

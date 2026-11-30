@@ -72,6 +72,14 @@ expect_true(all(c("var1", "var2", "var3", "var4", "var5", "var6") %in% names(new
             info = "Renaming multiple vectors and single variables in between")
 
 
+# Renaming with copy keeps the original variables and adds renamed copies
+copy_df <- dummy_df |> rename_multi("sex" = "var1", "age" = "var2", copy = TRUE)
+
+expect_true(all(c("sex", "age", "var1", "var2") %in% names(copy_df)), info = "Renaming with copy keeps the original variables")
+expect_equal(copy_df[["var1"]], dummy_df[["sex"]], info = "Renaming with copy keeps the original variables")
+expect_equal(copy_df[["var2"]], dummy_df[["age"]], info = "Renaming with copy keeps the original variables")
+
+
 # Renaming based on first row in data frame
 test_df <- data.frame(
               var1 = c("id", 1, 2, 3),

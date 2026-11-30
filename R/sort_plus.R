@@ -93,6 +93,9 @@ sort_plus <- function(data_frame,
     # Resolve macro variables in the variable names of the provided formats
     names(formats) <- apply_macro(names(formats))
 
+    # Resolve ".total" keywords in discrete formats
+    formats <- expand_total_formats(data_frame, formats)
+
     ###########################################################################
     # Error handling
     ###########################################################################

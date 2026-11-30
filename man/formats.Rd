@@ -17,7 +17,15 @@ interval_format(
 }
 \arguments{
 \item{...}{List all the desired recodings/recoding ranges. Every element containsa text for
-the new category name and the values/value ranges which should be recoded into this new category.}
+the new category name and the values/value ranges which should be recoded into this new category.
+The keyword \code{.copy} can be used as a category name to keep the passed values unchanged
+as labels, e.g. \code{".copy" = 15:34} creates the same rows as
+\code{data.frame(value = 15:34, label = as.character(15:34))}.
+
+The keyword \code{.total} can be used as a value to include all unique values of the
+variable the format is applied to. In \code{interval_format()} it is a shortcut for
+\code{c("low", "high")}. In \code{discrete_format()} it is resolved when the format is
+applied, because the values of the variable are only known at that point.}
 
 \item{as_character}{FALSE by default. By default labels which are all numeric
 are converted to numeric. Set this to TRUE to prevent this, for example to keep
@@ -126,6 +134,27 @@ age. <- discrete_format(
     "under 18"       = 0:17,
     "18 to under 25" = 18:24,
     "25 to under 55" = "other")
+
+# Use ".copy" to keep values unchanged as labels. The keyword may be used
+# multiple times to fill gaps between named categories.
+age. <- discrete_format(
+    "under 15"       = 0:14,
+    ".copy"          = 15:34,
+    "35 to under 55" = 35:54,
+    ".copy"          = 55:64,
+    "65 and older"   = 65:99)
+
+# Use ".total" to include all values of the variable the format is applied to.
+# In interval formats it is a shortcut for c("low", "high"). In discrete
+# formats it is resolved when the format is applied.
+sex. <- discrete_format(
+    "Total"  = ".total",
+    "Male"   = 1,
+    "Female" = 2)
+
+income. <- interval_format(
+    "Total"     = ".total",
+    "below 500" = c("low", 500))
 
 # With interval formats you can also use the keywords "low" and "high" to
 # catch everything from the lowest to the highest values, in case one doesn't

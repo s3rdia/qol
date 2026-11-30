@@ -16,6 +16,14 @@
 #'
 #' @param ... List all the desired recodings/recoding ranges. Every element containsa text for
 #' the new category name and the values/value ranges which should be recoded into this new category.
+#' The keyword `.copy` can be used as a category name to keep the passed values unchanged
+#' as labels, e.g. `".copy" = 15:34` creates the same rows as
+#' `data.frame(value = 15:34, label = as.character(15:34))`.
+#'
+#' The keyword `.total` can be used as a value to include all unique values of the
+#' variable the format is applied to. In `interval_format()` it is a shortcut for
+#' `c("low", "high")`. In `discrete_format()` it is resolved when the format is
+#' applied, because the values of the variable are only known at that point.
 #' @param include_lower TRUE by default. Whether to include lower bound value in
 #' interval formats.
 #' @param include_upper FALSE by default. Whether to include upper bound value in
@@ -114,6 +122,27 @@
 #'     "18 to under 25" = 18:24,
 #'     "25 to under 55" = "other")
 #'
+#' # Use ".copy" to keep values unchanged as labels. The keyword may be used
+#' # multiple times to fill gaps between named categories.
+#' age. <- discrete_format(
+#'     "under 15"       = 0:14,
+#'     ".copy"          = 15:34,
+#'     "35 to under 55" = 35:54,
+#'     ".copy"          = 55:64,
+#'     "65 and older"   = 65:99)
+#'
+#' # Use ".total" to include all values of the variable the format is applied to.
+#' # In interval formats it is a shortcut for c("low", "high"). In discrete
+#' # formats it is resolved when the format is applied.
+#' sex. <- discrete_format(
+#'     "Total"  = ".total",
+#'     "Male"   = 1,
+#'     "Female" = 2)
+#'
+#' income. <- interval_format(
+#'     "Total"     = ".total",
+#'     "below 500" = c("low", 500))
+#'
 #' # With interval formats you can also use the keywords "low" and "high" to
 #' # catch everything from the lowest to the highest values, in case one doesn't
 #' # know exactly what the lowest and highest values are.
@@ -163,13 +192,19 @@ discrete_format <- function(...,
         return(invisible(NULL))
     }
 
-    unwrap_grouping <- function(single_label){
-        data.table::data.table(value = list_of_groupings[[single_label]],
-                   label = single_label,
-                   stringsAsFactors = FALSE)
+    # ".copy" entries keep the passed values as their own labels instead of
+    # creating a new named category. Since the keyword can be used more than
+    # once, all entries are fetched by position instead of by name.
+    copy_entries <- tolower(labels) == ".copy"
+
+    unwrap_grouping <- function(index){
+        values <- list_of_groupings[[index]]
+
+        data.table::data.table(value = values,
+                               label = if (copy_entries[[index]]) as.character(values) else labels[[index]])
     }
 
-    unwrap_all_groupings <- lapply(names(list_of_groupings), unwrap_grouping)
+    unwrap_all_groupings <- lapply(seq_along(list_of_groupings), unwrap_grouping)
 
     # Flatten to long format
     unwrapped_format <- data.table::rbindlist(unwrap_all_groupings, ignore.attr = TRUE)
@@ -234,6 +269,18 @@ interval_format <- function(...,
 								 "Creating format will be aborted."))
         return(invisible(NULL))
     }
+
+    # The ".total" keyword is a shortcut for the complete range from "low" to
+    # "high". Translate it before computing the bounds below.
+    ranges <- lapply(ranges, function(current_range){
+        if (is.character(current_range)
+            && length(current_range) == 1
+            && tolower(current_range) == ".total"){
+            return(c("low", "high"))
+        }
+
+        current_range
+    })
 
     # Get from - to value as vectors
     from <- sapply(ranges, function(x) min(x, na.rm = TRUE))
@@ -412,6 +459,86 @@ is_list_of_dfs <- function(formats_list){
         FALSE
     })
 
+}
+
+
+#' Resolve The ".total" Keyword In Discrete Formats
+#'
+#' @description
+#' Replaces all ".total" values in discrete formats with the unique non-NA values
+#' of the variable the format is applied to.
+#'
+#' @param data_frame The data frame the formats are applied to.
+#' @param formats A list of formats.
+#'
+#' @return
+#' Returns the list of formats with resolved ".total" keywords.
+#'
+#' @noRd
+expand_total_formats <- function(data_frame, formats){
+    for (variable in names(formats)){
+        format_df <- formats[[variable]]
+
+        # Only discrete formats contain a "value" column and interval formats
+        # already resolved ".total" during creation.
+        if (!data.table::is.data.table(format_df)
+            || !"value" %in% names(format_df)
+            || !variable %in% names(data_frame)){
+            next
+        }
+
+        total_entries <- tolower(as.character(format_df[["value"]])) == ".total"
+
+        if (!any(total_entries)){
+            next
+        }
+
+        # Look up the unique values of the variable the format is applied to
+        variable_values <- collapse::funique(data_frame[[variable]])
+        variable_values <- variable_values[!is.na(variable_values)]
+
+        # If the variable has no values, the ".total" rows are dropped
+        if (length(variable_values) == 0){
+            formats[[variable]] <- format_df[!total_entries]
+            next
+        }
+
+        # Because ".total" is a character value it turns the whole value column
+        # into a character column. Numeric values are restored after assembling
+        # the format.
+        numeric_values <- is.numeric(variable_values)
+
+        if (numeric_values){
+            variable_values <- as.numeric(variable_values)
+        }
+        else{
+            variable_values <- as.character(variable_values)
+        }
+
+        # Expand every ".total" row into one row per variable value, while
+        # preserving the original order of the format. The label of a ".total"
+        # row is repeated along with it.
+        rows_per_entry  <- ifelse(total_entries, length(variable_values), 1L)
+        row_index       <- rep(seq_len(collapse::fnrow(format_df)), times = rows_per_entry)
+        expanded_format <- format_df[row_index, , drop = FALSE]
+
+        # Extract the formatted values for the matched rows. For total rows replace
+        # the format placeholder with the corresponding original variable values
+        # repeated across each total block.
+        new_values             <- as.character(format_df[["value"]])[row_index]
+        total_rows             <- which(total_entries[row_index])
+        new_values[total_rows] <- rep(as.character(variable_values), times = collapse::fsum(total_entries))
+
+        data.table::set(expanded_format, j = "value", value = new_values)
+
+        if (numeric_values){
+            expanded_format <- expanded_format |> convert_numeric("value")
+        }
+
+        formats[[variable]] <- expanded_format
+    }
+
+    formats
 }
 
 

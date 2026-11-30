@@ -4,13 +4,16 @@
 \alias{rename_multi}
 \title{Rename One Or More Variables}
 \usage{
-rename_multi(data_frame, ...)
+rename_multi(data_frame, ..., copy = FALSE)
 }
 \arguments{
 \item{data_frame}{The data frame which contains the variable names to be renamed.}
 
 \item{...}{Pass in variables to be renamed in the form: "old_var" = "new_var".
 Macro variables can be used for both sides, e.g. "&old_var" = "&new_var".}
+
+\item{copy}{FALSE by default. If TRUE creates a copy of the old variables first
+and then renames the copies instead of the original variables.}
 }
 \value{
 Returns a data_frame with renamed variables.

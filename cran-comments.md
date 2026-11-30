@@ -13,6 +13,9 @@ Last CRAN release was on 25.10.2026.
 * `rename_multi()`: Macro variables can now be used in both the old and the new variable names.
 * `compute.()`: Macro variables can now be used in the names of newly created variables.
 * `multi_join()`: Unquoted variables in the `on` parameter can now refer to parameters of an enclosing custom function.
+* `rename_multi()`: New `copy` parameter adds renamed copies of the old variables instead of renaming the originals.
+* `discrete_format()`: New `.copy` keyword adds provided values as labels.
+* `discrete_format()`, `interval_format()`: New `.total` keyword includes all values of the variable the format is applied to. In `interval_format()` it behaves like `c("low", "high")`, in `discrete_format()` it is resolved to the unique values of the variable when the format is applied.
 
 ### Changed functionality
 
@@ -37,6 +40,7 @@ Last CRAN release was on 25.10.2026.
 * `if.()`, `else_if.()`: In a do-over-loop situation the conditions printed in the console displayed the vector names instead of the vector elements. This is fixed now.
 * `any_table()`: If variables in not pre summed datasets already had statistic extensions in their variable names, the column order was corrupted. This is fixed now.
 * Argument conversion: Unevaluated function parameters are now inspected without forcing promises, preventing promise evaluation warnings.
+* `any_table()`: `var_labels` no longer overwrite value expressions when a variable name is identical to a value expression.
 
 ### Optimization
 
