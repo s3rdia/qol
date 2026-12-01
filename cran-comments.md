@@ -41,6 +41,7 @@ Last CRAN release was on 25.10.2026.
 * `any_table()`: If variables in not pre summed datasets already had statistic extensions in their variable names, the column order was corrupted. This is fixed now.
 * Argument conversion: Unevaluated function parameters are now inspected without forcing promises, preventing promise evaluation warnings.
 * `any_table()`: `var_labels` no longer overwrite value expressions when a variable name is identical to a value expression.
+* Argument conversion: General call expressions like `vekMerkmale[[i]]` passed to a custom wrapper function inside a loop are now evaluated to their actual values instead of being converted to their tokens.
 
 ### Optimization
 

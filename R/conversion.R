@@ -174,6 +174,10 @@ dots_to_char <- function(...){
 #'
 #' @export
 get_origin_as_char <- function(original, substituted){
+    # Build the snapshot of the calling stack once and reuse it for every
+    # resolution below.
+    snapshot <- build_resolution_cache()
+
     tryCatch({
         # Resolve a bare symbol which names a parameter of an enclosing custom
         # function before looking at the evaluated argument. The argument often
@@ -182,7 +186,7 @@ get_origin_as_char <- function(original, substituted){
         # "restarting interrupted promise evaluation" warnings when the same
         # parameter is used by another function afterwards.
         if (is.symbol(substituted)){
-            resolved <- resolve_custom_function_argument(substituted, build_resolution_cache())
+            resolved <- resolve_custom_function_argument(substituted, snapshot)
 
             if (!is.null(resolved)){
                 return(resolved)
@@ -198,7 +202,7 @@ get_origin_as_char <- function(original, substituted){
             # contents.
             if (is.call(substituted) && (identical(substituted[[1]], quote(c)) ||
                                          identical(substituted[[1]], quote(list)))){
-                origin_call_to_char(substituted)
+                origin_call_to_char(substituted, snapshot = snapshot)
             }
             # If the value is a column of a data frame inside the calling stack
             # (e.g. when the function is evaluated inside compute.() with the
@@ -220,8 +224,76 @@ get_origin_as_char <- function(original, substituted){
         # Symbols which are parameters of an enclosing custom function are
         # resolved to the argument values provided by the user of that custom
         # function.
-        args_to_char_with_params(substituted)
+        args_to_char_with_params_rec(substituted, snapshot)
     })
+}
+
+
+#' Evaluate A General Call Expression To Character
+#'
+#' @description
+#' General call expressions such as an iteration over vector elements
+#' cannot be converted to a variable name from their tokens alone. This helper
+#' evaluates such expressions in the environment they belong to (and in the
+#' remaining call stack as a fallback) so that the actual character values are
+#' returned instead of the call expression parts.
+#'
+#' @param expression The call expression to evaluate.
+#' @param envir Optional environment the expression belongs to.
+#' @param snapshot Optional snapshot of the calling stack created with
+#' build_resolution_cache.
+#'
+#' @return
+#' Returns the evaluated expression as character or NULL when the expression
+#' could not be resolved to character values.
+#'
+#' @noRd
+evaluate_call_to_char <- function(expression, envir = NULL, snapshot = NULL){
+    if (!is.call(expression)){
+        return(NULL)
+    }
+
+    # Expressions with a special meaning for the conversion functions are
+    # handled by their callers.
+    if (is.symbol(expression[[1]]) &&
+        as.character(expression[[1]]) %in% c("c", "list", ":", "-")){
+        return(NULL)
+    }
+
+    # Collect non-package frames from innermost to outermost so internal
+    # loop counters (e.g. "i") do not shadow user objects.
+    if (is.null(snapshot)){
+        snapshot <- build_resolution_cache()
+    }
+
+    stack_envirs <- lapply(rev(snapshot[["frames"]]), function(frame){
+        if (!is.null(frame) && !isTRUE(frame[["ns"]])) frame[["env"]] else NULL
+    })
+
+    # Priority order: explicit envir -> user call stack -> globalenv()
+    candidate_envirs <- unique(Filter(Negate(is.null), c(list(envir), stack_envirs, list(globalenv()))))
+
+    for (candidate in candidate_envirs){
+        value <- tryCatch(eval(expression, envir = candidate), error = function(e) NULL)
+
+        if (is.null(value)){
+            next
+        }
+
+        # Factors are atomic in R, so as.character() handles both factors and
+        # regular atomic vectors in one step.
+        if (is.atomic(value)){
+            return(as.character(value))
+        }
+
+        if (is.list(value) &&
+            length(value) > 0L &&
+            all(vapply(value, is.atomic, logical(1)))){
+            return(as.character(unlist(value, use.names = FALSE)))
+        }
+    }
+
+    NULL
 }
 
 
@@ -234,12 +306,15 @@ get_origin_as_char <- function(original, substituted){
 #' contents.
 #'
 #' @param argument The captured expression of the function argument.
+#' @param envir Optional environment the expression belongs to.
+#' @param snapshot Optional snapshot of the calling stack created with
+#' build_resolution_cache.
 #'
 #' @return
 #' Returns a character vector.
 #'
 #' @noRd
-origin_call_to_char <- function(argument){
+origin_call_to_char <- function(argument, envir = NULL, snapshot = NULL){
     # Null: Return as is
     if (is.null(argument)){
         return(NULL)
@@ -259,7 +334,8 @@ origin_call_to_char <- function(argument){
     # Nested c()/list(): Resolve every element recursively
     if (is.call(argument) && (identical(argument[[1]], quote(c)) ||
                               identical(argument[[1]], quote(list)))){
-        return(unlist(lapply(argument[-1], origin_call_to_char), use.names = FALSE))
+        return(unlist(lapply(argument[-1], origin_call_to_char,
+                             envir = envir, snapshot = snapshot), use.names = FALSE))
     }
 
     # Ranges: Keep the call as a range string, like args_to_char() does
@@ -277,28 +353,15 @@ origin_call_to_char <- function(argument){
                      sep = "-"))
     }
 
+    # General call expressions (e.g. vekMerkmale[[i]]) have to be evaluated,
+    # because their tokens are not variable names.
+    resolved <- evaluate_call_to_char(argument, envir = envir, snapshot = snapshot)
+
+    if (!is.null(resolved)){
+        return(resolved)
+    }
+
     as.character(argument)
-}
-
-
-#' Convert Variable Names From An Expression
-#'
-#' @description
-#' args_to_char_with_params: is used when the direct evaluation of an argument fails
-#' (e.g. because the argument contains a  bare variable name which is not defined
-#' in the calling environment). It also resolves symbols which correspond to
-#' parameters of an enclosing custom function.
-#'
-#' @param argument The captured expression of the function argument.
-#'
-#' @return
-#' Returns a character vector of variable names.
-#'
-#' @noRd
-args_to_char_with_params <- function(argument){
-    # Build a snapshot of the calling stack once and resolve all symbols
-    # against that same snapshot.
-    args_to_char_with_params_rec(argument, build_resolution_cache())
 }
 
 
@@ -363,6 +426,15 @@ args_to_char_with_params_rec <- function(argument, snapshot){
         return(paste(as.character(argument[[2]]),
                      as.character(argument[[3]]),
                      sep = "-"))
+    }
+
+    # General call expressions (e.g. vekMerkmale[[i]]) only contain the tokens
+    # of the expression. Evaluate them so that the actual character values are
+    # resolved instead of e.g. c("[[", "vekMerkmale", "i").
+    resolved <- evaluate_call_to_char(argument, snapshot = snapshot)
+
+    if (!is.null(resolved)){
+        return(resolved)
     }
 
     stop(" X ERROR: Something went wrong with the argument conversion.\n",
@@ -525,6 +597,18 @@ resolve_custom_function_argument <- function(argument, snapshot){
             return(as.character(arg_expr))
         }
 
+        # General call expressions (e.g. vekMerkmale[[i]]) have to be evaluated
+        # in the frame of the custom function so that the actual values are
+        # returned instead of their deparsed tokens. The helper ignores c(),
+        # list(), ":" and "-", which are handled by the recursive call below.
+        if (is.call(arg_expr)){
+            resolved <- evaluate_call_to_char(arg_expr, envir = fr$env, snapshot = snapshot)
+
+            if (!is.null(resolved)){
+                return(resolved)
+            }
+        }
+
         # Any other expression (e.g. c(...)) is converted recursively
         return(args_to_char_with_params_rec(arg_expr, snapshot))
     }
@@ -604,7 +688,10 @@ get_origin_symbol <- function(symbol, seen = character()){
             }
         }
         else if (is.call(value)){
-            resolved <- tryCatch(origin_call_to_char(value),
+            # origin_call_to_char() already evaluates general calls such as
+            # vekMerkmale[[i]] via evaluate_call_to_char() and handles c(),
+            # list(), ":" and "-".
+            resolved <- tryCatch(origin_call_to_char(value, envir = env),
                                  error = function(e) NULL)
 
             if (is.null(resolved)){
@@ -746,7 +833,7 @@ is_user_environment <- function(environment){
     }
 
     # Attached packages and namespaces carry a name, ordinary environments do not
-    if (!is.null(environmentName(environment))){
+    if (nzchar(environmentName(environment))){
         return(FALSE)
     }
 

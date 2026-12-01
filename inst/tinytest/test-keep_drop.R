@@ -164,6 +164,16 @@ expect_identical(names(vector_df |> keep(vector_names, other_names)), c("a", "b"
                  info = "Keep accepts vectors of variable names")
 
 
+# Keep resolves a vector of variable names which is not defined in the calling frame
+make_keep_with_vector <- function(){
+    vek <- c("a", "b")
+    function(data_frame) keep(data_frame, vek)
+}
+
+expect_identical(names(make_keep_with_vector()(vector_df)), c("a", "b"),
+                 info = "Keep resolves a vector of variable names which is not defined in the calling frame")
+
+
 # Keep can mix single variable names and vectors
 expect_identical(names(vector_df |> keep(vector_names, e)), c("a", "b", "e"),
                  info = "Keep can mix single variable names and vectors")
@@ -295,6 +305,15 @@ expect_identical(names(vector_df |> dropp(vector_names)), c("c", "d", "e"),
                  info = "Drop accepts vectors of variable names")
 expect_identical(names(vector_df |> dropp(vector_names, other_names)), "e",
                  info = "Drop accepts vectors of variable names")
+
+
+# Drop resolves a vector of variable names which is not defined in the calling frame
+make_dropp_with_vector <- function(){
+    vek <- c("a", "b")
+    function(data_frame) dropp(data_frame, vek)
+}
+expect_identical(names(make_dropp_with_vector()(vector_df)), c("c", "d", "e"),
+                 info = "Drop resolves a vector of variable names which is not defined in the calling frame")
 
 
 # Drop can mix single variable names and vectors

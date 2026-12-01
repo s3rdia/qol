@@ -40,6 +40,7 @@
 * `any_table()`: If variables in not pre summed datasets already had statistic extensions in their variable names, the column order was corrupted. This is fixed now. (25.11.2026)
 * Argument conversion: Unevaluated function parameters are now inspected without forcing promises, preventing promise evaluation warnings. (25.11.2026)
 * `any_table()`: `var_labels` no longer overwrite value expressions when a variable name is identical to a value expression. (30.11.2026)
+* Argument conversion: General call expressions like `vekMerkmale[[i]]` passed to a custom wrapper function inside a loop are now evaluated to their actual values instead of being converted to their tokens. (01.12.2026)
 
 ### Optimization
 

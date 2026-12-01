@@ -42,6 +42,33 @@ expect_equal(return_param("age"), "age", info = "Convert arguments to character 
 expect_equal(return_param(c("age", "sex", "income", "weight")), c("age", "sex", "income", "weight"), info = "Convert arguments to character vector in nested function")
 
 
+# Convert arguments of a custom wrapper called in a loop
+wrapper_conversion <- function(variable){
+    c(get_origin_as_char(variable, substitute(variable)),
+      get_origin_as_char(c(variable, "year"), substitute(c(variable, "year"))))
+}
+
+inner_by <- function(by){
+    get_origin_as_char(by, substitute(by))
+}
+
+wrapper_by <- function(variable){
+    inner_by(c(variable, "year"))
+}
+
+vekMerkmale <- c("age", "sex", "education")
+
+for (i in seq_along(vekMerkmale)){
+    expect_equal(wrapper_conversion(vekMerkmale[[i]]),
+                 c(vekMerkmale[[i]], vekMerkmale[[i]], "year"),
+                 info = " Convert arguments of a custom wrapper called in a loop")
+
+    expect_equal(wrapper_by(vekMerkmale[[i]]),
+                 c(vekMerkmale[[i]], "year"),
+                 info = " Convert arguments of a custom wrapper called in a loop")
+}
+
+
 # Convert ellipsis to character vector
 return_param <- function(...){
     dots_to_char(...)
