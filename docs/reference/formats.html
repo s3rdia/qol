@@ -90,7 +90,10 @@ as labels, e.g. <code>".copy" = 15:34</code> creates the same rows as
 <p>The keyword <code>.total</code> can be used as a value to include all unique values of the
 variable the format is applied to. In <code>interval_format()</code> it is a shortcut for
 <code>c("low", "high")</code>. In <code>discrete_format()</code> it is resolved when the format is
-applied, because the values of the variable are only known at that point.</p></dd>
+applied, because the values of the variable are only known at that point.</p>
+<p>The keyword <code>.other</code> can be used as a value in <code>discrete_format()</code> to catch
+all values which are not covered by the explicitly specified values. It is
+resolved when the format is applied.</p></dd>
 
 
 <dt id="arg-as-character">as_character<a class="anchor" aria-label="anchor" href="#arg-as-character"></a></dt>
@@ -193,12 +196,12 @@ complex outputs at the same time.</p>
 <span>    <span class="st">"Thuringia"</span>                     <span class="op">=</span> <span class="fl">16</span>,</span>
 <span>    <span class="st">"East"</span>                          <span class="op">=</span> <span class="fl">11</span><span class="op">:</span><span class="fl">16</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># With discrete formats you can specify the keyword "other" to</span></span>
+<span><span class="co"># With discrete formats you can specify the keyword ".other" to</span></span>
 <span><span class="co"># catch any other value not covered by the explicitly specified values.</span></span>
 <span><span class="va">age.</span> <span class="op">&lt;-</span> <span class="fu">discrete_format</span><span class="op">(</span></span>
 <span>    <span class="st">"under 18"</span>       <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">17</span>,</span>
 <span>    <span class="st">"18 to under 25"</span> <span class="op">=</span> <span class="fl">18</span><span class="op">:</span><span class="fl">24</span>,</span>
-<span>    <span class="st">"25 to under 55"</span> <span class="op">=</span> <span class="st">"other"</span><span class="op">)</span></span>
+<span>    <span class="st">"25 to under 55"</span> <span class="op">=</span> <span class="st">".other"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Use ".copy" to keep values unchanged as labels. The keyword may be used</span></span>
 <span><span class="co"># multiple times to fill gaps between named categories.</span></span>

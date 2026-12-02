@@ -40,6 +40,10 @@ interval_format(
   `discrete_format()` it is resolved when the format is applied, because
   the values of the variable are only known at that point.
 
+  The keyword `.other` can be used as a value in `discrete_format()` to
+  catch all values which are not covered by the explicitly specified
+  values. It is resolved when the format is applied.
+
 - as_character:
 
   FALSE by default. By default labels which are all numeric are
@@ -157,12 +161,12 @@ state. <- discrete_format(
     "Thuringia"                     = 16,
     "East"                          = 11:16)
 
-# With discrete formats you can specify the keyword "other" to
+# With discrete formats you can specify the keyword ".other" to
 # catch any other value not covered by the explicitly specified values.
 age. <- discrete_format(
     "under 18"       = 0:17,
     "18 to under 25" = 18:24,
-    "25 to under 55" = "other")
+    "25 to under 55" = ".other")
 
 # Use ".copy" to keep values unchanged as labels. The keyword may be used
 # multiple times to fill gaps between named categories.

@@ -36,6 +36,31 @@ expect_true("income_new" %in% names(test_df), info = "if. can handle vectors")
 expect_equal(test_df[["income_new"]], test_df[["income"]], info = "if. can handle vectors")
 
 
+# if. resolves external variables from enclosing environments
+ifelse_year_df <- data.table::data.table(Jahr = 2020:2025, value = 1:6)
+ifelse_year    <- 2025
+
+test_df <- ifelse_year_df |> if.(Jahr == ifelse_year)
+
+expect_identical(test_df[["Jahr"]], 2025L, info = "if. resolves external variables at top level")
+
+run_if_in_function <- function(){
+    ifelse_year_df |> if.(Jahr == ifelse_year)
+}
+
+test_df <- run_if_in_function()
+
+expect_identical(test_df[["Jahr"]], 2025L, info = "if. resolves external variables inside a function")
+
+run_if_assignment_in_function <- function(){
+    ifelse_year_df |> if.(Jahr == ifelse_year, is_current = "yes")
+}
+
+test_df <- run_if_assignment_in_function()
+
+expect_identical(test_df[["is_current"]], c(rep(NA_character_, 5), "yes"), info = "if. resolves external variables in assignments inside a function")
+
+
 # if. doesn't overwrite existing values with NA
 test_df           <- dummy_df
 test_df[["var1"]] <- ifelse(test_df[["first_person"]] == 1, NA, 1)
@@ -472,6 +497,15 @@ test_df <- dummy_df |> if.(sex == 1, delete)
 
 expect_true(collapse::fnrow(test_df) < collapse::fnrow(dummy_df), info = "Delete observations with 'delete' keyword")
 expect_true(!1 %in% test_df[["sex"]], info = "Delete observations with 'delete' keyword")
+
+
+# Delete keyword keeps rows where the condition is NA
+delete_df <- data.frame(value = c(1, 2, NA, 4))
+
+test_df <- delete_df |> if.(value > 2, delete)
+
+expect_identical(test_df[["value"]], c(1, 2, NA),
+                 info = "Delete keyword keeps rows where the condition is NA")
 
 
 # if. as do over loop for subsetting

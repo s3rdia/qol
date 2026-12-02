@@ -274,8 +274,8 @@ expect_true(is.character(interval_zeros_char[["label"]]), info = "Interval forma
 
 
 # Keywords still work when labels are kept as character
-expect_equal(discrete_format("00110" = 1, "99999" = "other", as_character = TRUE)[["label"]],
-             c("00110", "99999"), info = "Other keyword works with as_character")
+expect_equal(discrete_format("00110" = 1, "99999" = ".other", as_character = TRUE)[["label"]],
+             c("00110", "99999"), info = ".other keyword works with as_character")
 expect_true(interval_format("00110" = c("low", 1), "99999" = c(2, "high"), as_character = TRUE)[["label"]][1] == "00110",
             info = "Low and high keywords work with as_character")
 

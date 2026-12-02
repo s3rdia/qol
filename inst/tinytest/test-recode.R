@@ -267,6 +267,17 @@ expect_true(all(c("Male", "Female", as.character(3:5)) %in% recode_df[["number_o
             info = "recode_multi keeps original values which are not covered by a format")
 
 
+# recode_multi catches remaining values with the ".other" keyword
+age. <- discrete_format(
+    "under 18"     = 0:17,
+    "18 and older" = ".other")
+
+recode_df <- data.frame(age = c(10, 20, 70)) |> recode_multi(age = age.)
+
+expect_equal(recode_df[["age"]], c("under 18", "18 and older", "18 and older"),
+             info = "recode_multi catches remaining values with the '.other' keyword")
+
+
 # recode_multi outputs the numeric label values, not the factor codes
 sex. <- discrete_format(
     "3" = 1,

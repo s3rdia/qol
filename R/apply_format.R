@@ -157,15 +157,14 @@ apply_format <- function(data_frame,
 										overid   = 2)
 
             # If not all values are represented in the format container, check where there are gaps
-            # and fill them at the affected positions. This implements the "other" keyword in formats.
+            # and fill them at the affected positions. This implements the ".other" keyword in formats.
             na_positions <- is.na(temp_data[["label"]]) & !is.na(temp_data[[current_var]])
 
             if (any(na_positions)){
-                if (as.character(.Machine[["integer.max"]]) %in% tolower(format_df[[current_var]])){
-                    temp_data[["label"]][na_positions] <- format_df[["label"]][tolower(format_df[[current_var]]) == as.character(.Machine[["integer.max"]])]
-                }
-                else if(.Machine[["integer.max"]] %in% format_df[[current_var]]){
-                    temp_data[["label"]][na_positions] <- format_df[["label"]][format_df[[current_var]] == .Machine[["integer.max"]]]
+                other_entries <- tolower(as.character(format_df[[current_var]])) == ".other"
+
+                if (any(other_entries)){
+                    temp_data[["label"]][na_positions] <- format_df[["label"]][other_entries][1]
                 }
                 else{
                     temp_data[["label"]][na_positions] <- temp_data[[current_var]][na_positions]

@@ -239,14 +239,13 @@ recode. <- function(data_frame,
                 keep("label")
 
             # If a value is not covered by the format, keep the original value instead of NA.
-            # The "other" keyword is an exception and catches all remaining values.
+            # The ".other" keyword is an exception and catches all remaining values.
             na_positions <- which(is.na(recode_df[["label"]]) & !is.na(original_values))
             if (length(na_positions) > 0){
-                if (as.character(.Machine[["integer.max"]]) %in% tolower(format_df[[current_var]])){
-                    recode_df[["label"]][na_positions] <- format_df[["label"]][tolower(format_df[[current_var]]) == as.character(.Machine[["integer.max"]])]
-                }
-                else if(.Machine[["integer.max"]] %in% format_df[[current_var]]){
-                    recode_df[["label"]][na_positions] <- format_df[["label"]][format_df[[current_var]] == .Machine[["integer.max"]]]
+                other_entries <- tolower(as.character(format_df[[current_var]])) == ".other"
+
+                if (any(other_entries)){
+                    recode_df[["label"]][na_positions] <- format_df[["label"]][other_entries][1]
                 }
                 else{
                     recode_df[["label"]][na_positions] <- original_values[na_positions]

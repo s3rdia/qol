@@ -821,10 +821,10 @@ missing_df <- dummy_df |>
 expect_true(all(c("middle", "high") %in% missing_df[sex == 1, education]), info = "Output missing categories in summarise_plus also works without formats")
 
 
-# Use the 'other' format keyword with summarise_plus
+# Use the '.other' format keyword with summarise_plus
 age. <- discrete_format(
     "under 18"     = 0:17,
-    "18 and older" = "other")
+    "18 and older" = ".other")
 
 format_df <- dummy_df |>
     summarise_plus(class   = age,
@@ -834,7 +834,7 @@ format_df <- dummy_df |>
 unique_values <- as.character(format_df[["age"]] |> collapse::funique())
 
 expect_equal(unique_values,
-             c("under 18", "18 and older", NA), info = "Use the 'other' format keyword with summarise_plus")
+             c("under 18", "18 and older", NA), info = "Use the '.other' format keyword with summarise_plus")
 
 
 # summarise_plus doesn't convert numeric values stored as character (short route)

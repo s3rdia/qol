@@ -203,7 +203,7 @@ if. <- function(data_frame, condition, ...){
 
     # Get the original contents of vectors if there are any and put them in a list.
     # List names are the symbols names from above and the elements hold the actual contents.
-    content_list <- mget(used_variables, envir = parent_env, ifnotfound = list(NULL))
+    content_list <- mget(used_variables, envir = parent_env, ifnotfound = list(NULL), inherits = TRUE)
 
     # Remove invalid empty entries. This is the case if a variable is an original
     # variable name and not a vector of variable names.
@@ -219,7 +219,7 @@ if. <- function(data_frame, condition, ...){
     # external reference as well.
     variables_used <- unique(c(all.vars(condition),
                                unlist(lapply(assignments, all.vars))))
-    external_content <- mget(variables_used, envir = parent_env, ifnotfound = list(NULL))
+    external_content <- mget(variables_used, envir = parent_env, ifnotfound = list(NULL), inherits = TRUE)
     external_content <- Filter(function(entry) !is.null(entry), external_content)
 
     invalid_vars <- variables_used[!variables_used %in% names(data_frame) &
@@ -343,7 +343,7 @@ if. <- function(data_frame, condition, ...){
 
             # If observations should be deleted, reverse condition before evaluation
             if (flag_delete){
-                condition <- call("!", condition)
+                condition <- call("!", call("%in%", condition, TRUE))
             }
 
             condition <- eval(condition, envir = data_frame, enclos = parent_env)
@@ -592,7 +592,7 @@ else_if. <- function(data_frame, condition, ...){
 
     # Get the original contents of vectors if there are any and put them in a list.
     # List names are the symbols names from above and the elements hold the actual contents.
-    content_list <- mget(used_variables, envir = parent_env, ifnotfound = list(NULL))
+    content_list <- mget(used_variables, envir = parent_env, ifnotfound = list(NULL), inherits = TRUE)
 
     # Remove invalid empty entries. This is the case if a variable is an original
     # variable name and not a vector of variable names.
@@ -603,7 +603,7 @@ else_if. <- function(data_frame, condition, ...){
     # evaluation would abort. This also covers objects which are not vectors.
     invalid_vars <- unique(c(all.vars(condition),
                              unlist(lapply(assignments, all.vars))))
-    external_content <- mget(invalid_vars, envir = parent_env, ifnotfound = list(NULL))
+    external_content <- mget(invalid_vars, envir = parent_env, ifnotfound = list(NULL), inherits = TRUE)
     external_content <- Filter(function(entry) !is.null(entry), external_content)
 
     invalid_vars <- invalid_vars[!invalid_vars %in% names(data_frame) &
@@ -873,7 +873,7 @@ else. <- function(data_frame, ...){
 
     # Get the original contents of vectors if there are any and put them in a list.
     # List names are the symbols names from above and the elements hold the actual contents.
-    content_list <- mget(used_variables, envir = parent_env, ifnotfound = list(NULL))
+    content_list <- mget(used_variables, envir = parent_env, ifnotfound = list(NULL), inherits = TRUE)
 
     # Remove invalid empty entries. This is the case if a variable is an original
     # variable name and not a vector of variable names.
@@ -885,7 +885,7 @@ else. <- function(data_frame, ...){
     invalid_vars <- unique(unlist(lapply(assignments, all.vars)))
 
     if (length(invalid_vars) > 0){
-        external_content <- mget(invalid_vars, envir = parent_env, ifnotfound = list(NULL))
+        external_content <- mget(invalid_vars, envir = parent_env, ifnotfound = list(NULL), inherits = TRUE)
         external_content <- Filter(function(entry) !is.null(entry), external_content)
     }
     else{
@@ -1290,7 +1290,7 @@ where. <- function(data_frame,
         # evaluation would abort.
         used_variables <- unique(all.vars(condition))
         external_content <- Filter(is_valid_vector,
-                                   mget(used_variables, envir = parent_env, ifnotfound = list(NULL)))
+                                   mget(used_variables, envir = parent_env, ifnotfound = list(NULL), inherits = TRUE))
         invalid_vars <- used_variables[!used_variables %in% names(data_frame) &
                                        !used_variables %in% names(external_content)]
 

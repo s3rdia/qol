@@ -24,6 +24,10 @@
 #' variable the format is applied to. In `interval_format()` it is a shortcut for
 #' `c("low", "high")`. In `discrete_format()` it is resolved when the format is
 #' applied, because the values of the variable are only known at that point.
+#'
+#' The keyword `.other` can be used as a value in `discrete_format()` to catch
+#' all values which are not covered by the explicitly specified values. It is
+#' resolved when the format is applied.
 #' @param include_lower TRUE by default. Whether to include lower bound value in
 #' interval formats.
 #' @param include_upper FALSE by default. Whether to include upper bound value in
@@ -115,12 +119,12 @@
 #'     "Thuringia"                     = 16,
 #'     "East"                          = 11:16)
 #'
-#' # With discrete formats you can specify the keyword "other" to
+#' # With discrete formats you can specify the keyword ".other" to
 #' # catch any other value not covered by the explicitly specified values.
 #' age. <- discrete_format(
 #'     "under 18"       = 0:17,
 #'     "18 to under 25" = 18:24,
-#'     "25 to under 55" = "other")
+#'     "25 to under 55" = ".other")
 #'
 #' # Use ".copy" to keep values unchanged as labels. The keyword may be used
 #' # multiple times to fill gaps between named categories.
@@ -213,20 +217,6 @@ discrete_format <- function(...,
     # overide set.
     if (!as_character){
         unwrapped_format <- unwrapped_format |> convert_numeric("label")
-    }
-
-    # Convert "other" keyword to integer max. This should be a value no one would pick normally.
-    if ("other" %in% tolower(unwrapped_format[["value"]])){
-        unwrapped_format[["value"]] <- sub("^other$", .Machine[["integer.max"]], unwrapped_format[["value"]],
-                                           ignore.case = TRUE)
-
-        # If value column is all numeric then convert it to numeric. When
-        # as_character is TRUE the values are kept as character, so that values
-        # like "01" can still be matched against the original character data
-        # instead of being converted to 1 and falling into the "other" category.
-        if (!as_character){
-            unwrapped_format <- unwrapped_format |> convert_numeric("value")
-        }
     }
 
     print_closing()

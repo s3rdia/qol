@@ -20,6 +20,7 @@ Last CRAN release was on 25.10.2026.
 ### Changed functionality
 
 * `excel_output_style()`: Reduced all font sizes which were 10 to 9 to.
+* `discrete_format()`: The keyword `other` is now called `.other` and is resolved when the format is applied.
 
 ### Fixed
 
@@ -42,6 +43,8 @@ Last CRAN release was on 25.10.2026.
 * Argument conversion: Unevaluated function parameters are now inspected without forcing promises, preventing promise evaluation warnings.
 * `any_table()`: `var_labels` no longer overwrite value expressions when a variable name is identical to a value expression.
 * Argument conversion: General call expressions like `vekMerkmale[[i]]` passed to a custom wrapper function inside a loop are now evaluated to their actual values instead of being converted to their tokens.
+* `if.()`, `else_if.()`, `else.()`, `where.()`: External variables are now also resolved in enclosing environments, so conditions using variables defined outside the calling frame work inside custom functions.
+* `if.()`: Using the `delete` keyword no longer removes observations where the condition evaluates to NA.
 
 ### Optimization
 

@@ -67,6 +67,9 @@
 
 - [`excel_output_style()`](https://s3rdia.github.io/qol/reference/excel_output_style.md):
   Reduced all font sizes which were 10 to 9 to. (04.11.2026)
+- [`discrete_format()`](https://s3rdia.github.io/qol/reference/formats.md):
+  The keyword `other` is now called `.other` and is resolved when the
+  format is applied. (02.12.2026)
 
 #### Fixed
 
@@ -150,6 +153,16 @@
   passed to a custom wrapper function inside a loop are now evaluated to
   their actual values instead of being converted to their tokens.
   (01.12.2026)
+- [`if.()`](https://s3rdia.github.io/qol/reference/if_else.md),
+  [`else_if.()`](https://s3rdia.github.io/qol/reference/if_else.md),
+  [`else.()`](https://s3rdia.github.io/qol/reference/if_else.md),
+  [`where.()`](https://s3rdia.github.io/qol/reference/where..md):
+  External variables are now also resolved in enclosing environments, so
+  conditions using variables defined outside the calling frame work
+  inside custom functions. (02.12.2026)
+- [`if.()`](https://s3rdia.github.io/qol/reference/if_else.md): Using
+  the `delete` keyword no longer removes observations where the
+  condition evaluates to NA. (02.12.2026)
 
 #### Optimization
 

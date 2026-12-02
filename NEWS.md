@@ -19,6 +19,7 @@
 ### Changed functionality
 
 * `excel_output_style()`: Reduced all font sizes which were 10 to 9 to. (04.11.2026)
+* `discrete_format()`: The keyword `other` is now called `.other` and is resolved when the format is applied. (02.12.2026)
 
 ### Fixed
 
@@ -41,6 +42,8 @@
 * Argument conversion: Unevaluated function parameters are now inspected without forcing promises, preventing promise evaluation warnings. (25.11.2026)
 * `any_table()`: `var_labels` no longer overwrite value expressions when a variable name is identical to a value expression. (30.11.2026)
 * Argument conversion: General call expressions like `vekMerkmale[[i]]` passed to a custom wrapper function inside a loop are now evaluated to their actual values instead of being converted to their tokens. (01.12.2026)
+* `if.()`, `else_if.()`, `else.()`, `where.()`: External variables are now also resolved in enclosing environments, so conditions using variables defined outside the calling frame work inside custom functions. (02.12.2026)
+* `if.()`: Using the `delete` keyword no longer removes observations where the condition evaluates to NA. (02.12.2026)
 
 ### Optimization
 
