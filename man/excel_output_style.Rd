@@ -63,6 +63,7 @@ excel_output_style(
   block_borders = FALSE,
   block_border_color = "000000",
   as_heatmap = FALSE,
+  heatmap_region = "table",
   heatmap_low_color = "F8696B",
   heatmap_middle_color = "FFFFFF",
   heatmap_high_color = "63BE7B",
@@ -231,6 +232,11 @@ background color options. Use "" for no color.}
 \item{block_border_color}{Border color of the statistic block borders.}
 
 \item{as_heatmap}{Whether to lay a conditional formatting over the values.}
+
+\item{heatmap_region}{The region in which the heatmap values are scaled independently.
+One of "table" (the whole table body), "column_block" (each value variable and
+statistic block), "column" (each table column), "row" (each table row) or
+"row_block" (each block of the first row variable).}
 
 \item{heatmap_low_color}{The color for lower values in the conditional formatting.}
 

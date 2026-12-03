@@ -568,8 +568,15 @@ save_file_multi <- function(data_frame_list,
     # This whole block enables the user to pass different things into keep_list
     keep_eval <- substitute(keep_list)
 
+    # A variable holding a vector or a list of vectors is resolved to its
+    # contents, so that keep lists can be prepared in advance.
+    keep_variable <- resolve_keep_variable(keep_eval, parent.frame())
+
     # If a single variable name is passed, transform into a list with one character element
-    if (is.name(keep_eval)){
+    if (!is.null(keep_variable)){
+        keep_list <- keep_variable
+    }
+    else if (is.name(keep_eval)){
         keep_list <- list(get_origin_as_char(keep_list, substitute(keep_list)))
     }
     # If a vector is passed, transform into a list with one character vector
@@ -984,8 +991,15 @@ load_file_multi <- function(file_list,
     # This whole block enables the user to pass different things into keep_list
     keep_eval <- substitute(keep_list)
 
+    # A variable holding a vector or a list of vectors is resolved to its
+    # contents, so that keep lists can be prepared in advance.
+    keep_variable <- resolve_keep_variable(keep_eval, parent.frame())
+
     # If a single variable name is passed, transform into a list with one character element
-    if (is.name(keep_eval)){
+    if (!is.null(keep_variable)){
+        keep_list <- keep_variable
+    }
+    else if (is.name(keep_eval)){
         keep_list <- list(get_origin_as_char(keep_list, substitute(keep_list)))
     }
     # If a vector is passed, transform into a list with one character vector
@@ -1107,4 +1121,39 @@ get_vars_from_where <- function(where){
 
     # Filter out variable names
     unique(matches[!tolower(matches) %in% keywords])
+}
+
+
+#' Resolve A Keep List Passed As A Variable
+#'
+#' @description
+#' Returns the contents of a list or vector passed as an object.
+#'
+#' @param expression The substituted keep list expression.
+#' @param environment The environment the expression belongs to.
+#'
+#' @return
+#' A list of character vectors or NULL.
+#'
+#' @noRd
+resolve_keep_variable <- function(expression, environment){
+    if (!is.name(expression)) {
+        return(NULL)
+    }
+
+    value <- tryCatch(eval(expression, envir = environment), error = function(e) NULL)
+
+    # Wrap a single vector in a list
+    if (is.atomic(value) && !is.null(value)){
+        value <- list(value)
+    }
+
+    if (!is.list(value) || is.data.frame(value) || length(value) == 0L){
+        return(NULL)
+    }
+
+    # Convert each entry to character while preserving element names
+    lapply(value, function(entry){
+        stats::setNames(as.character(entry), names(entry))
+    })
 }

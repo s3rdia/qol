@@ -2858,11 +2858,19 @@ format_any_excel <- function(wb,
             #-----------------------------------------------------------------#
             if (is.null(by_info)){ print_step("MINOR", "Add heatmap") }
 
-            wb$add_conditional_formatting(dims  = any_ranges[["table_range"]],
-                                          style = c(style[["heatmap_low_color"]],
-                                                    style[["heatmap_middle_color"]],
-                                                    style[["heatmap_high_color"]]),
-                                          type  = "colorScale")
+            heatmap_ranges <- get_heatmap_region_ranges(any_ranges, any_tab, style)
+
+            for (heatmap_range in heatmap_ranges){
+                if (is.null(heatmap_range) || is.na(heatmap_range) || !nzchar(heatmap_range)){
+                    next
+                }
+
+                wb$add_conditional_formatting(dims  = heatmap_range,
+                                              style = c(style[["heatmap_low_color"]],
+                                                        style[["heatmap_middle_color"]],
+                                                        style[["heatmap_high_color"]]),
+                                              type  = "colorScale")
+            }
         }
 
         # Freeze headers. If both options are true they have to be set together, otherwise one

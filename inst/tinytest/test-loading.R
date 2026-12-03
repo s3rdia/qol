@@ -201,6 +201,24 @@ expect_equal(fst_df, all_df[[1]], info = "Loading multiple files with keep and r
 expect_equal(rds_df, all_df[[2]], info = "Loading multiple files with keep and return as list")
 
 
+# Loading multiple files with an object passed into keep
+keep_list   <- list(c("sex", "age"), c("income", "state"))
+keep_vector <- c("sex", "age")
+
+all_df <- load_file_multi(c(fst_file, rds_file),
+                          keep_list   = keep_list,
+                          stack_files = FALSE)
+
+expect_equal(names(all_df[[1]]), c("sex", "age"), info = "Loading multiple files with an object passed into keep")
+expect_equal(names(all_df[[2]]), c("income", "state"), info = "Loading multiple files with an object passed into keep")
+
+all_df <- load_file_multi(fst_file,
+                          keep_list   = keep_vector,
+                          stack_files = FALSE)
+
+expect_equal(names(all_df[[1]]), c("sex", "age"), info = "Loading multiple files with an object passed into keep")
+
+
 # Loading multiple files and rename variables
 fst_file <- system.file("extdata", "qol_example_data_fst.fst", package = "qol")
 rds_file <- system.file("extdata", "qol_example_data_rds.rds", package = "qol")
@@ -342,6 +360,35 @@ all_df <- load_file_multi(c(fst_file, rds_file), stack_files = FALSE)
 
 expect_equal(names(all_df[[1]]), c("sex", "age"), info = "Saving multiple files with keep")
 expect_equal(names(all_df[[2]]), c("income", "state"), info = "Saving multiple files with keep")
+
+
+# Saving multiple files with an object passed into keep
+fst_file <- tempfile(fileext = ".fst")
+rds_file <- tempfile(fileext = ".rds")
+on.exit(unlink(c(fst_file, rds_file)), add = TRUE)
+
+keep_list   <- list(c("sex", "age"), c("income", "state"))
+keep_vector <- c("sex", "age")
+
+save_file_multi(data_frame_list = list(dummy_df1, dummy_df2),
+                file_list       = c(fst_file, rds_file),
+                keep_list       = keep_list)
+
+all_df <- load_file_multi(c(fst_file, rds_file), stack_files = FALSE)
+
+expect_equal(names(all_df[[1]]), c("sex", "age"), info = "Saving multiple files with an object passed into keep")
+expect_equal(names(all_df[[2]]), c("income", "state"), info = "Saving multiple files with an object passed into keep")
+
+unlink(c(fst_file, rds_file))
+
+save_file_multi(data_frame_list = list(dummy_df1, dummy_df2),
+                file_list       = c(fst_file, rds_file),
+                keep_list       = keep_vector)
+
+all_df <- load_file_multi(c(fst_file, rds_file), stack_files = FALSE)
+
+expect_equal(names(all_df[[1]]), c("sex", "age"), info = "Saving multiple files with an object passed into keep")
+expect_equal(names(all_df[[2]]), c("sex", "age"), info = "Saving multiple files with an object passed into keep")
 
 ###############################################################################
 # Warning checks

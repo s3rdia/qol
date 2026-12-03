@@ -150,6 +150,21 @@ expect_inherits(result_list, "qol_table", info = "any_table with multiple titles
 expect_equal(length(result_list), 4, info = "any_table with multiple titles and footnotes")
 
 
+# any_table heatmap can scale each statistic block independently
+result_list <- dummy_df |>
+    any_table(rows       = "age",
+              columns    = "sex",
+              values     = weight,
+              statistics = c("sum", "pct_group"),
+              style      = excel_output_style(as_heatmap     = TRUE,
+                                              heatmap_region = "column_block"),
+              print      = FALSE)
+
+expect_equal(result_list$workbook$worksheets[[1]]$conditionalFormatting$sqref,
+             c("D6:F106", "G6:I106"),
+             info = "any_table heatmap can scale each statistic block independently")
+
+
 # any_table with multiple titles and footnotes makes style options scale accordingly
 set_titles("Hello world1", "Hello world2", "Hello world3")
 set_footnotes("This is a footnote1", "This is a footnote2", "This is a footnote3")

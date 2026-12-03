@@ -62,6 +62,11 @@
   [`discrete_format()`](https://s3rdia.github.io/qol/reference/formats.md)
   it is resolved to the unique values of the variable when the format is
   applied. (30.11.2026)
+- [`excel_output_style()`](https://s3rdia.github.io/qol/reference/excel_output_style.md):
+  New parameter `heatmap_region` controls whether the
+  [`any_table()`](https://s3rdia.github.io/qol/reference/any_table.md)
+  heatmap is scaled across the whole table, per statistic block, per
+  column, per row or per block of the first row variable. (03.12.2026)
 
 #### Changed functionality
 
@@ -163,6 +168,10 @@
 - [`if.()`](https://s3rdia.github.io/qol/reference/if_else.md): Using
   the `delete` keyword no longer removes observations where the
   condition evaluates to NA. (02.12.2026)
+- [`save_file_multi()`](https://s3rdia.github.io/qol/reference/save_load.md),
+  [`load_file_multi()`](https://s3rdia.github.io/qol/reference/save_load.md):
+  `keep_list` now also accepts a vector or a list of vectors stored in
+  an object. (03.12.2026)
 
 #### Optimization
 

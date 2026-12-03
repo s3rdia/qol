@@ -294,6 +294,120 @@ get_any_tab_ranges <- function(any_tab,
 }
 
 
+#' Get The Ranges For Heatmap Regions
+#'
+#' @description
+#' Splits the numeric table body into the ranges requested with the
+#' heatmap_region style option. Every returned range receives its own color
+#' scale in Excel.
+#'
+#' @param any_ranges The table ranges produced by get_any_tab_ranges.
+#' @param any_tab The data frame for any table.
+#' @param style A list containing the styling elements.
+#'
+#' @return
+#' Returns a character vector of Excel ranges.
+#'
+#' @noRd
+get_heatmap_region_ranges <- function(any_ranges, any_tab, style){
+    valid_regions <- c("table", "column_block", "column", "row", "row_block")
+    region        <- tolower(as.character(style[["heatmap_region"]])[1])
+
+    if (is.na(region) || !region %in% valid_regions){
+        region <- "table"
+    }
+
+    table_range  <- any_ranges[["table_range"]]
+    table_length <- any_ranges[["table.length"]]
+    table_width  <- any_ranges[["table.width"]]
+    cat_width    <- any_ranges[["cat_col.width"]]
+
+    # The whole table body is used as is
+    if (region == "table" || length(table_range) == 0L ||
+        is.null(table_length) || is.null(table_width) || is.null(cat_width) ||
+        table_length == 0L || table_width <= cat_width){
+        return(table_range)
+    }
+
+    # Get the bounds of the numeric table body
+    from_row <- any_ranges[["table.row"]]
+    to_row   <- from_row + table_length - 1L
+    from_col <- any_ranges[["header.column"]] + cat_width
+    to_col   <- from_col + table_width - cat_width - 1L
+
+    # Subheader rows mark by-variable group breaks and are not part of the
+    # actual table body, so they never receive a heatmap scale.
+    subheader_rows <- as.integer(style[["subheader_rows"]])
+    subheader_rows <- subheader_rows[subheader_rows >= 1L & subheader_rows <= table_length]
+
+    # Collect the row and column bounds for every range. The actual Excel
+    # ranges are created afterwards in one mapply call.
+    bounds <- switch(region,
+                     # Heatmap per single table column
+                     "column" = {
+                         columns <- seq.int(from_col, to_col)
+
+                         list(r1 = from_row, c1 = columns, r2 = to_row, c2 = columns)
+                     },
+                     # Heatmap per single table row, skipping subheader rows
+                     "row" = {
+                         rows <- from_row + setdiff(seq_len(table_length), subheader_rows) - 1L
+
+                         list(r1 = rows, c1 = from_col, r2 = rows, c2 = to_col)
+                     },
+                     # Heatmap per statistic block
+                     "column_block" = {
+                         block_lengths <- any_ranges[["block_lengths"]]
+
+                         if (is.null(block_lengths)){
+                             data_names    <- names(any_tab)[seq.int(cat_width + 1L, collapse::fncol(any_tab))]
+                             root_names    <- sub("^([^_]+_[^_]+)_.*$", "\\1", data_names)
+                             block_lengths <- rle(root_names)[["lengths"]]
+                         }
+
+                         c1 <- from_col + c(0L, cumsum(block_lengths)[-length(block_lengths)])
+
+                         list(r1 = from_row, c1 = c1, r2 = to_row, c2 = c1 + block_lengths - 1L)
+                     },
+                     # Heatmap per block of the first row header variable
+                     "row_block" = {
+                         header_cols <- seq_len(min(cat_width, collapse::fncol(any_tab)))
+                         header_cols <- header_cols[!names(any_tab)[header_cols] %in% c("row.label", "BY", "by_vars")]
+
+                         if (length(header_cols) == 0L){
+                             return(table_range)
+                         }
+
+                         first_header <- as.character(any_tab[[header_cols[1L]]])
+
+                         if (length(first_header) == 0L){
+                             return(table_range)
+                         }
+
+                         breaks <- which(first_header[-1L] != first_header[-length(first_header)]) + 1L
+                         starts <- sort(unique(c(1L, breaks, subheader_rows, subheader_rows + 1L)))
+                         starts <- starts[starts >= 1L & starts <= table_length]
+                         ends   <- c(starts[-1L] - 1L, table_length)
+
+                         # Drop single-row segments that consist solely of a subheader row
+                         keep <- !(starts == ends & starts %in% subheader_rows)
+
+                         list(r1 = from_row + starts[keep] - 1L,
+                              c1 = from_col,
+                              r2 = from_row + ends[keep] - 1L,
+                              c2 = to_col)
+                     })
+
+    # Turn all bounds into Excel ranges in one go
+    as.character(unname(mapply(get_excel_range,
+                               from_row    = bounds[["r1"]],
+                               from_column = bounds[["c1"]],
+                               to_row      = bounds[["r2"]],
+                               to_column   = bounds[["c2"]],
+                               SIMPLIFY    = TRUE)))
+}
+
+
 #' Merge Column Header Labels With The Same Name
 #'
 #' @description
@@ -1688,6 +1802,10 @@ split_up_ranges <- function(range){
 #' @param block_borders Whether to draw a vertical line on the side of each statistic block.
 #' @param block_border_color Border color of the statistic block borders.
 #' @param as_heatmap Whether to lay a conditional formatting over the values.
+#' @param heatmap_region The region in which the heatmap values are scaled independently.
+#' One of "table" (the whole table body), "column_block" (each value variable and
+#' statistic block), "column" (each table column), "row" (each table row) or
+#' "row_block" (each block of the first row variable).
 #' @param heatmap_low_color The color for lower values in the conditional formatting.
 #' @param heatmap_middle_color The color for middle values in the conditional formatting.
 #' @param heatmap_high_color The color for high values in the conditional formatting.
@@ -1826,6 +1944,7 @@ excel_output_style <- function(save_path                = NULL,
                                block_borders            = FALSE,
                                block_border_color       = "000000",
                                as_heatmap               = FALSE,
+                               heatmap_region           = "table",
                                heatmap_low_color        = "F8696B",
                                heatmap_middle_color     = "FFFFFF",
                                heatmap_high_color       = "63BE7B",

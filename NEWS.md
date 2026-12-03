@@ -15,6 +15,7 @@
 * `rename_multi()`: New `copy` parameter adds renamed copies of the old variables instead of renaming the originals. (30.11.2026)
 * `discrete_format()`: New `.copy` keyword adds provided values as labels. (30.11.2026)
 * `discrete_format()`, `interval_format()`: New `.total` keyword includes all values of the variable the format is applied to. In `interval_format()` it behaves like `c("low", "high")`, in `discrete_format()` it is resolved to the unique values of the variable when the format is applied. (30.11.2026)
+* `excel_output_style()`: New parameter `heatmap_region` controls whether the `any_table()` heatmap is scaled across the whole table, per statistic block, per column, per row or per block of the first row variable. (03.12.2026)
 
 ### Changed functionality
 
@@ -44,6 +45,7 @@
 * Argument conversion: General call expressions like `vekMerkmale[[i]]` passed to a custom wrapper function inside a loop are now evaluated to their actual values instead of being converted to their tokens. (01.12.2026)
 * `if.()`, `else_if.()`, `else.()`, `where.()`: External variables are now also resolved in enclosing environments, so conditions using variables defined outside the calling frame work inside custom functions. (02.12.2026)
 * `if.()`: Using the `delete` keyword no longer removes observations where the condition evaluates to NA. (02.12.2026)
+* `save_file_multi()`, `load_file_multi()`: `keep_list` now also accepts a vector or a list of vectors stored in an object. (03.12.2026)
 
 ### Optimization
 

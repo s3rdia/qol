@@ -16,6 +16,7 @@ Last CRAN release was on 25.10.2026.
 * `rename_multi()`: New `copy` parameter adds renamed copies of the old variables instead of renaming the originals.
 * `discrete_format()`: New `.copy` keyword adds provided values as labels.
 * `discrete_format()`, `interval_format()`: New `.total` keyword includes all values of the variable the format is applied to. In `interval_format()` it behaves like `c("low", "high")`, in `discrete_format()` it is resolved to the unique values of the variable when the format is applied.
+* `excel_output_style()`: New parameter `heatmap_region` controls whether the `any_table()` heatmap is scaled across the whole table, per statistic block, per column, per row or per block of the first row variable.
 
 ### Changed functionality
 
@@ -45,6 +46,7 @@ Last CRAN release was on 25.10.2026.
 * Argument conversion: General call expressions like `vekMerkmale[[i]]` passed to a custom wrapper function inside a loop are now evaluated to their actual values instead of being converted to their tokens.
 * `if.()`, `else_if.()`, `else.()`, `where.()`: External variables are now also resolved in enclosing environments, so conditions using variables defined outside the calling frame work inside custom functions.
 * `if.()`: Using the `delete` keyword no longer removes observations where the condition evaluates to NA.
+* `save_file_multi()`, `load_file_multi()`: `keep_list` now also accepts a vector or a list of vectors stored in an object.
 
 ### Optimization
 

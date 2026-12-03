@@ -218,6 +218,12 @@ set_style_options(header_back_color = 1)
 expect_warning(print_stack_as_messages("WARNING"), "'header_back_color' must be a 6 character <hex code>. Option will be omitted", info = "Warning on setting wrong color style in global options")
 
 
+# Warning on setting invalid heatmap region in global options
+set_style_options(heatmap_region = "table_column")
+
+expect_warning(print_stack_as_messages("WARNING"), "'heatmap_region' must be one of", info = "Warning on setting invalid heatmap region in global options")
+
+
 # Warning on setting non existent style in global options
 set_style_options(test = 1)
 

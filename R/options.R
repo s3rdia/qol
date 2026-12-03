@@ -76,8 +76,8 @@ set_style_options <- function(..., save_file = NULL){
 
     characters  <- c("sheet_name", "font", "header_alignment", "header_wrap", "subheader_alignment", "subheader_wrap",
                      "cat_col_alignment", "cat_col_wrap", "table_alignment", "box_alignment", "box_wrap", "title_alignment",
-                     "footnote_alignment", "na_symbol", "save_path", "file", "header_stat_merging", "toc_header_alignment",
-                     "toc_subheader_alignment", "toc_other_alignment", "toc_link_alignment")
+                     "footnote_alignment", "na_symbol", "save_path", "file", "header_stat_merging", "heatmap_region",
+                     "toc_header_alignment", "toc_subheader_alignment", "toc_other_alignment", "toc_link_alignment")
 
     colors <- c("header_back_color", "header_font_color", "header_border_color", "subheader_back_color", "subheader_font_color",
                  "subheader_border_color", "cat_col_back_color", "cat_col_font_color", "cat_col_border_color", "table_back_color",
@@ -99,6 +99,12 @@ set_style_options <- function(..., save_file = NULL){
             style_list[[style_option]] <- NULL
 
             flag_display_message <- TRUE
+        }
+        else if (style_option == "heatmap_region" &&
+                 !all(value %in% c("table", "column_block", "column", "row", "row_block"))){
+            print_message("WARNING", c("'[style_option]' must be one of 'table', 'column_block', 'column', 'row' or 'row_block'.",
+                                       "Option will be omitted."), style_option = style_option)
+            style_list[[style_option]] <- NULL
         }
         else if (style_option %in% logicals && !all(is.logical(value))){
             print_message("WARNING", "'[style_option]' must be <logical>. Option will be omitted.", style_option = style_option)
