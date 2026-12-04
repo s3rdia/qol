@@ -114,6 +114,9 @@ recode. <- function(data_frame,
         formats <- evaluate_formats(formats, env = parent.frame())
     }
 
+    # Resolve variable names passed indirectly through wrapper arguments
+    names(formats) <- resolve_recode_names(names(formats), data_frame)
+
     # Resolve macro variables in the variable names of the provided formats
     names(formats) <- apply_macro(names(formats))
 
@@ -308,6 +311,9 @@ recode_multi <- function(data_frame, ..., convert = TRUE){
         formats <- evaluate_formats(formats, env = parent.frame())
     }
 
+    # Resolve variable names passed indirectly through wrapper arguments
+    names(formats) <- resolve_recode_names(names(formats), data_frame)
+
     # Resolve macro variables in the variable names of the provided formats
     names(formats) <- apply_macro(names(formats))
 
@@ -347,4 +353,60 @@ recode_multi <- function(data_frame, ..., convert = TRUE){
     print_closing(5)
 
     data_frame
+}
+
+
+#' Resolve Recode Variable Names Passed Through Wrapper Arguments
+#'
+#' @description
+#' Resolves target variable names that were passed indirectly via a wrapper
+#' function argument. If a name is already a column in the data frame it is kept
+#' as is. Otherwise the call stack is inspected to recover the value passed by
+#' the user.
+#'
+#' @param names_vector Character vector of variable names supplied to recode.
+#' @param data_frame The input data frame.
+#'
+#' @return
+#' A character vector of resolved variable names.
+#'
+#' @noRd
+resolve_recode_names <- function(names_vector, data_frame){
+    if (length(names_vector) == 0){
+        return(names_vector)
+    }
+
+    is_column <- names_vector %in% names(data_frame)
+
+    if (all(is_column)){
+        return(unname(names_vector))
+    }
+
+    snapshot <- build_resolution_cache()
+
+    is_valid_name <- function(x){
+        is.atomic(x) && length(x) == 1L && !is.na(x) && nzchar(as.character(x))
+    }
+
+    names_vector[!is_column] <- vapply(names_vector[!is_column], function(name){
+        # Resolve names passed indirectly through a wrapper argument
+        resolved <- tryCatch(
+            resolve_custom_function_argument(as.name(name), snapshot),
+            error = function(e) NULL)
+
+        if (is_valid_name(resolved)){
+            return(as.character(resolved))
+        }
+
+        # Fallback: walk the call stack and resolve delayed bindings
+        origin <- tryCatch(get_origin_symbol(name), error = function(e) NULL)
+
+        if (is_valid_name(origin)){
+            return(as.character(origin))
+        }
+
+        name
+    }, character(1), USE.NAMES = FALSE)
+
+    unname(names_vector)
 }

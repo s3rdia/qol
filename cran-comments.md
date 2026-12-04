@@ -47,6 +47,8 @@ Last CRAN release was on 25.10.2026.
 * `if.()`, `else_if.()`, `else.()`, `where.()`: External variables are now also resolved in enclosing environments, so conditions using variables defined outside the calling frame work inside custom functions.
 * `if.()`: Using the `delete` keyword no longer removes observations where the condition evaluates to NA.
 * `save_file_multi()`, `load_file_multi()`: `keep_list` now also accepts a vector or a list of vectors stored in an object.
+* `macro()`, `apply_macro()`: Macro variables passed through wrapper function arguments are now also resolved inside `compute.()`.
+* `recode.()`, `recode_multi()`: Variable names can now be passed through parameters of an enclosing custom function. This also works when `recode.()` is used inside `compute.()`.
 
 ### Optimization
 

@@ -299,4 +299,51 @@ expect_error(print_stack_as_messages("ERROR"), "The provided variable 'test' is 
 expect_true(identical(recoded_df, test_df), info = "recode_multi aborts if a variable name is not part of the data frame")
 
 
+# recode resolves variable names passed through function parameters
+age_wrapper. <- discrete_format(
+    "under 50" = 0:49,
+    "50 and older" = 50:100)
+
+expected_ages <- test_df |> recode.(age = age_wrapper.)
+
+test_recode <- function(data_frame, variable, format){
+    data_frame[["new"]] <- data_frame |> recode.(variable = format)
+    data_frame
+}
+
+result_df <- test_recode(test_df, age, age_wrapper.)
+
+expect_equal(result_df[["new"]], expected_ages, info = "recode resolves variable names passed through function parameters")
+
+result_df <- test_recode(test_df, "age", "age_wrapper.")
+
+expect_equal(result_df[["new"]], expected_ages, info = "recode resolves variable names passed through function parameters")
+
+# recode_multi resolves variable names passed through function parameters
+test_recode_multi <- function(data_frame, variable, format){
+    data_frame |> recode_multi(variable = format)
+}
+
+result_df <- test_recode_multi(test_df, age, age_wrapper.)
+
+expect_equal(result_df[["age"]], expected_ages, info = "recode_multi resolves variable names passed through function parameters")
+
+result_df <- test_recode_multi(test_df, "age", "age_wrapper.")
+
+expect_equal(result_df[["age"]], expected_ages, info = "recode_multi resolves variable names passed through function parameters")
+
+# recode resolves variable names within compute passed through function parameters
+media_merkmal_compute <- function(data_frame, variable, format){
+    data_frame |> compute.(new = recode.(variable = format))
+}
+
+result_df <- media_merkmal_compute(test_df, age, age_wrapper.)
+
+expect_equal(result_df[["new"]], expected_ages, info = "recode resolves variable names within compute passed through function parameters")
+
+result_df <- media_merkmal_compute(test_df, "age", "age_wrapper.")
+
+expect_equal(result_df[["new"]], expected_ages, info = "recode resolves variable names within compute passed through function parameters")
+
+
 set_no_print()

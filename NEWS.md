@@ -46,6 +46,8 @@
 * `if.()`, `else_if.()`, `else.()`, `where.()`: External variables are now also resolved in enclosing environments, so conditions using variables defined outside the calling frame work inside custom functions. (02.12.2026)
 * `if.()`: Using the `delete` keyword no longer removes observations where the condition evaluates to NA. (02.12.2026)
 * `save_file_multi()`, `load_file_multi()`: `keep_list` now also accepts a vector or a list of vectors stored in an object. (03.12.2026)
+* `macro()`, `apply_macro()`: Macro variables passed through wrapper function arguments are now also resolved inside `compute.()`. (04.12.2026)
+* `recode.()`, `recode_multi()`: Variable names can now be passed through parameters of an enclosing custom function. This also works when `recode.()` is used inside `compute.()`. (04.12.2026)
 
 ### Optimization
 

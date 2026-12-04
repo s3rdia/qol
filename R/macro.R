@@ -1,3 +1,52 @@
+#' Find A Macro Variable On The Calling Stack
+#'
+#' @description
+#' Searches the captured calling stack for a binding of a macro variable.
+#'
+#' The frames have to be captured with sys.frames before any tryCatch is entered.
+#' tryCatch creates internal frames on its own which resolve to the handler class
+#' instead of the user's value.
+#'
+#' @param var_name The name of the macro variable to look up.
+#' @param frames The captured calling stack, usually from sys.frames.
+#'
+#' @return
+#' The value bound to the macro variable or NULL if it could not be found.
+#'
+#' @noRd
+find_macro_variable <- function(var_name, frames){
+    # Search from the most recent frame to the oldest one
+    for (frame_index in rev(seq_along(frames))){
+        frame <- frames[[frame_index]]
+
+        if (!exists(var_name, envir = frame, inherits = FALSE)){
+            next
+        }
+
+        # A binding can be a promise which fails when forced. In that case keep
+        # searching further up the stack.
+        value <- tryCatch(get(var_name, envir = frame, inherits = FALSE),
+                          error = function(e) NULL)
+
+        if (!is.null(value)){
+            return(value)
+        }
+    }
+
+    # Fall back to the lexical environment of the original caller. This resolves
+    # variables from the global environment or from the enclosing environment
+    # of a closure.
+    if (length(frames) > 0){
+        caller <- frames[[length(frames)]]
+    }
+    else{
+        caller <- parent.frame()
+    }
+
+    tryCatch(get(var_name, envir = caller, inherits = TRUE), error = function(e) NULL)
+}
+
+
 #' Resolve Macro Variables In A Text
 #'
 #' @name macro
@@ -27,7 +76,7 @@
 #' @seealso
 #' Functions that can make use of macro variables: [any_table()], [frequencies()],
 #' [crosstabs()], [export_with_style()], [summarise_plus()], [transpose_plus()],
-#' [rename_multi()], [compute.]()
+#' [rename_multi()], [compute.()]
 #'
 #' Within the tabulation functions titles, footnotes, var_labels and stat_labels
 #' can resolve macros. In var_labels and stat_labels macros can be used in both
@@ -64,6 +113,15 @@
 #'
 #' @export
 macro <- function(text){
+    # Capture the calling stack before entering a tryCatch block, because tryCatch
+    # creates frames on its own. The last frame is the frame of this function an
+    # dis not needed for the lookup.
+    frames <- sys.frames()
+
+    if (length(frames) > 0){
+        frames <- frames[-length(frames)]
+    }
+
     if (!is.character(text)){
         text <- as.character(text)
     }
@@ -105,14 +163,7 @@ macro <- function(text){
             var_name  <- macro_mapping[var_number, "var_name"]
 
             # Try to get the original value of the macro variable up the environmental ladder
-            original_symbol <- tryCatch({
-                # Force evaluation to see if it exists
-                #get(var_name, envir = parent.frame(), inherits = TRUE)
-                dynGet(var_name, ifnotfound = NULL, inherits = TRUE)
-            }, error = function(e){
-                # Evaluation failed
-                NULL
-            })
+            original_symbol <- find_macro_variable(var_name, frames)
 
             # If the object was found
             if (!is.null(original_symbol)){

@@ -164,6 +164,13 @@ compute. <- function(data_frame,
         assignments[[".if_parent_frame"]] <- NULL
     }
 
+    # Give evaluations access to variables from the calling environment, which
+    # is needed when compute is used inside a wrapper function and the
+    # calculation refers to one of the wrapper's arguments. The injected
+    # "data_frame" symbol still has to resolve to this data frame.
+    eval_enclosure <- new.env(parent = parent_env)
+    eval_enclosure[["data_frame"]] <- data_frame
+
     if (".if_suppressed" %in% names(assignments)){
         assignments[[".if_suppressed"]] <- NULL
         if_suppressed <- TRUE
@@ -242,7 +249,7 @@ compute. <- function(data_frame,
 
             # Evaluate complete assignment first without condition
             expression <- get_custom_functions(calculation, parent_env)
-            value      <- suppressMessages(eval(expression, envir = data_frame))
+            value      <- suppressMessages(eval(expression, envir = data_frame, enclos = eval_enclosure))
 
             # If there already is a variable with the given name pick the existing
             # value as fallback. The type of the calculated value always wins.
@@ -355,7 +362,7 @@ compute. <- function(data_frame,
                 # Evaluate complete assignment first without condition
                 value_var  <- do.call(substitute, list(calculation, replace_list))
                 expression <- get_custom_functions(value_var, parent_env)
-                value      <- suppressMessages(eval(expression, envir = data_frame))
+                value      <- suppressMessages(eval(expression, envir = data_frame, enclos = eval_enclosure))
 
                 if (is.null(condition_label)){
                     print_step("MINOR", "[target] = [value]", target = target_variable,

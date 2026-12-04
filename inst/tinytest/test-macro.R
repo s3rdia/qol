@@ -258,4 +258,29 @@ check_macro(
     function() suppressMessages(split_by(dummy_df, sex, formats = list(sex = "&sex_format"))))
 
 
+###############################################################################
+# compute.
+###############################################################################
+
+compute_df <- data.frame(age = c(10, 30, 60, 80))
+
+# Macro variable resolves in compute called within a wrapper function
+compute_macro_name <- function(data_frame, name){
+    data_frame |> compute.("group_&name" = 1)
+}
+
+result_df <- compute_macro_name(compute_df, "test")
+
+expect_true("group_test" %in% names(result_df), info = "Macro variable resolves in compute called within a wrapper function")
+
+# Macro resolves on the calculation side of compute
+compute_macro_value <- function(data_frame, name){
+    data_frame |> compute.(Variable = macro("&name"))
+}
+
+result_df <- compute_macro_value(compute_df, "test")
+
+expect_equal(result_df[["Variable"]], rep("test", collapse::fnrow(compute_df)), info = "Macro resolves on the calculation side of compute")
+
+
 set_no_print()

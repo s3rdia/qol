@@ -55,7 +55,7 @@ Functions that can make use of macro variables:
 [`summarise_plus()`](https://s3rdia.github.io/qol/reference/summarise_plus.md),
 [`transpose_plus()`](https://s3rdia.github.io/qol/reference/transpose_plus.md),
 [`rename_multi()`](https://s3rdia.github.io/qol/reference/rename_multi.md),
-[compute.](https://s3rdia.github.io/qol/reference/compute.)
+[`compute.()`](https://s3rdia.github.io/qol/reference/compute..md)
 
 Within the tabulation functions titles, footnotes, var_labels and
 stat_labels can resolve macros. In var_labels and stat_labels macros can

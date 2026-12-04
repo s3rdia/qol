@@ -172,6 +172,20 @@
   [`load_file_multi()`](https://s3rdia.github.io/qol/reference/save_load.md):
   `keep_list` now also accepts a vector or a list of vectors stored in
   an object. (03.12.2026)
+- [`macro()`](https://s3rdia.github.io/qol/reference/macro.md),
+  [`apply_macro()`](https://s3rdia.github.io/qol/reference/macro.md):
+  Macro variables passed through wrapper function arguments are now also
+  resolved inside
+  [`compute.()`](https://s3rdia.github.io/qol/reference/compute..md).
+  (04.12.2026)
+- [`recode.()`](https://s3rdia.github.io/qol/reference/recode.md),
+  [`recode_multi()`](https://s3rdia.github.io/qol/reference/recode.md):
+  Variable names can now be passed through parameters of an enclosing
+  custom function. This also works when
+  [`recode.()`](https://s3rdia.github.io/qol/reference/recode.md) is
+  used inside
+  [`compute.()`](https://s3rdia.github.io/qol/reference/compute..md).
+  (04.12.2026)
 
 #### Optimization
 

@@ -60,7 +60,7 @@ text_vector <- apply_macro(char_vector)
 \seealso{
 Functions that can make use of macro variables: \code{\link[=any_table]{any_table()}}, \code{\link[=frequencies]{frequencies()}},
 \code{\link[=crosstabs]{crosstabs()}}, \code{\link[=export_with_style]{export_with_style()}}, \code{\link[=summarise_plus]{summarise_plus()}}, \code{\link[=transpose_plus]{transpose_plus()}},
-\code{\link[=rename_multi]{rename_multi()}}, \url{compute.}
+\code{\link[=rename_multi]{rename_multi()}}, \code{\link[=compute.]{compute.()}}
 
 Within the tabulation functions titles, footnotes, var_labels and stat_labels
 can resolve macros. In var_labels and stat_labels macros can be used in both
