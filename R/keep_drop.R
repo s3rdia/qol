@@ -224,6 +224,11 @@ dropp <- function(data_frame, ...){
 #'
 #' @noRd
 deparse_colon <- function(data_frame, variable_vector){
+    # Allow passing only the variable names as a character vector
+    if (is.character(data_frame)){
+        data_frame <- stats::setNames(rep(NA_character_, length(data_frame)), data_frame)
+    }
+
     variables <- character(0)
 
     # Loop through variable vector to decide whether it is a single variable or

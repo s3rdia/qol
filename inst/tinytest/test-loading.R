@@ -115,6 +115,39 @@ fst_keep <- load_file(dirname(fst_file), basename(fst_file), keep = c(Sex = var1
 expect_equal(names(fst_keep), c("var1", "age", "var3"), info = "Loading files with named list renames variables")
 
 
+# Loading files with keep supports colon ranges
+fst_file <- system.file("extdata", "qol_example_data_fst.fst", package = "qol")
+rds_file <- system.file("extdata", "qol_example_data_rds.rds", package = "qol")
+
+fst_keep <- load_file(dirname(fst_file), basename(fst_file), keep = c(year, age:education))
+rds_keep <- load_file(dirname(rds_file), basename(rds_file), keep = c(year, age:education))
+
+expect_equal(names(fst_keep), c("year", "age", "sex", "education"), info = "Loading files with keep supports colon ranges")
+expect_equal(names(rds_keep), c("year", "age", "sex", "education"), info = "Loading files with keep supports colon ranges")
+
+
+# Loading files with keep supports colon placeholders
+fst_keep <- load_file(dirname(fst_file), basename(fst_file), keep = "NUTS:")
+
+expect_equal(names(fst_keep), c("NUTS2", "NUTS3"), info = "Loading files with keep supports colon placeholders")
+
+
+# Loading files with keep supports hyphen pattern ranges
+range_df  <- data.frame(a1 = 1:3, a2 = 4:6, b = 7:9, a3 = 10:12)
+range_fst <- tempfile(fileext = ".fst")
+range_rds <- tempfile(fileext = ".rds")
+on.exit(unlink(c(range_fst, range_rds)), add = TRUE)
+
+range_df |> save_file(dirname(range_fst), basename(range_fst))
+range_df |> save_file(dirname(range_rds), basename(range_rds))
+
+fst_keep <- load_file(dirname(range_fst), basename(range_fst), keep = a1-a3)
+rds_keep <- load_file(dirname(range_rds), basename(range_rds), keep = a1-a3)
+
+expect_equal(names(fst_keep), c("a1", "a2", "a3"), info = "Loading files with keep supports hyphen pattern ranges")
+expect_equal(names(rds_keep), c("a1", "a2", "a3"), info = "Loading files with keep supports hyphen pattern ranges")
+
+
 # Loading files with subset
 fst_file <- system.file("extdata", "qol_example_data_fst.fst", package = "qol")
 rds_file <- system.file("extdata", "qol_example_data_rds.rds", package = "qol")
@@ -307,6 +340,38 @@ rds_df <- load_file(dirname(rds_file), basename(rds_file))
 
 expect_equal(names(fst_df), c("var1", "var2", "var3"), info = "Saving files with named list renames variables")
 expect_equal(names(rds_df), c("var1", "var2", "var3"), info = "Saving files with named list renames variables")
+
+
+# Saving files with keep supports colon ranges
+fst_file <- tempfile(fileext = ".fst")
+rds_file <- tempfile(fileext = ".rds")
+on.exit(unlink(c(fst_file, rds_file)), add = TRUE)
+
+dummy_df1 |> save_file(dirname(fst_file), basename(fst_file), keep = c(year, age:education))
+dummy_df1 |> save_file(dirname(rds_file), basename(rds_file), keep = c(year, age:education))
+
+fst_df <- load_file(dirname(fst_file), basename(fst_file))
+rds_df <- load_file(dirname(rds_file), basename(rds_file))
+
+expect_equal(names(fst_df), c("year", "age", "sex", "education"), info = "Saving files with keep supports colon ranges")
+expect_equal(names(rds_df), c("year", "age", "sex", "education"), info = "Saving files with keep supports colon ranges")
+
+
+# Saving files with keep supports hyphen pattern ranges
+range_df <- data.frame(a1 = 1:3, a2 = 4:6, b = 7:9, a3 = 10:12)
+
+fst_file <- tempfile(fileext = ".fst")
+rds_file <- tempfile(fileext = ".rds")
+on.exit(unlink(c(fst_file, rds_file)), add = TRUE)
+
+range_df |> save_file(dirname(fst_file), basename(fst_file), keep = a1-a3)
+range_df |> save_file(dirname(rds_file), basename(rds_file), keep = a1-a3)
+
+fst_df <- load_file(dirname(fst_file), basename(fst_file))
+rds_df <- load_file(dirname(rds_file), basename(rds_file))
+
+expect_equal(names(fst_df), c("a1", "a2", "a3"), info = "Saving files with keep supports hyphen pattern ranges")
+expect_equal(names(rds_df), c("a1", "a2", "a3"), info = "Saving files with keep supports hyphen pattern ranges")
 
 
 # Saving file with subset works correctly

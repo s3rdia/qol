@@ -70,6 +70,14 @@
 - [`ifelse_multi()`](https://s3rdia.github.io/qol/reference/ifelse_multi.md):
   The assignments can now also be calculations and not just plain values
   or variables. (06.12.2026)
+- [`load_file()`](https://s3rdia.github.io/qol/reference/save_load.md),
+  [`save_file()`](https://s3rdia.github.io/qol/reference/save_load.md):
+  The `keep` and `keep_list` parameters now support the same range
+  writing styles as
+  [`keep()`](https://s3rdia.github.io/qol/reference/keep_dropp.md) and
+  [`dropp()`](https://s3rdia.github.io/qol/reference/keep_dropp.md),
+  e.g. colon ranges (`age:education`) and hyphen pattern ranges
+  (`age1-age3`). (06.12.2026)
 
 #### Changed functionality
 

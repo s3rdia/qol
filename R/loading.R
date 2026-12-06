@@ -422,6 +422,12 @@ save_file <- function(data_frame,
         }
     }
 
+    # Expand additional writing styles like colon and hyphen ranges in keep. Only
+    # done for unnamed selections, because renaming a range would be ambiguous.
+    if (is.character(keep) && is.null(rename_keep)){
+        keep <- unique(data_frame |> deparse_colon(keep))
+    }
+
     # Check if variables exist in the data frame. If not, abort.
     keep <- data_frame |> part_of_df(keep, check_only = TRUE)
 
@@ -848,6 +854,11 @@ load_file <- function(path,
             meta_data      <- suppressMessages(fst::metadata_fst(full_path))
             variable_names <- meta_data[["columnNames"]]
 
+            # Expand additional writing styles like colon and hyphen ranges in keep
+            if (is.null(rename_keep)){
+                keep <- unique(deparse_colon(variable_names, keep))
+            }
+
             # Check if variables exist in the meta data
             invalid_keep <- keep[!tolower(keep) %in% tolower(variable_names)]
             keep         <- keep[!keep %in% invalid_keep]
@@ -893,6 +904,11 @@ load_file <- function(path,
 
         if (!is.null(keep)){
             variable_names <- names(data_frame)
+
+            # Expand additional writing styles like colon and hyphen ranges in keep
+            if (is.null(rename_keep)){
+                keep <- unique(deparse_colon(variable_names, keep))
+            }
 
             # Check if variables exist in the meta data
             invalid_keep <- variable_names[!tolower(keep) %in% tolower(variable_names)]

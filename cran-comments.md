@@ -18,6 +18,7 @@ Last CRAN release was on 25.10.2026.
 * `discrete_format()`, `interval_format()`: New `.total` keyword includes all values of the variable the format is applied to. In `interval_format()` it behaves like `c("low", "high")`, in `discrete_format()` it is resolved to the unique values of the variable when the format is applied.
 * `excel_output_style()`: New parameter `heatmap_region` controls whether the `any_table()` heatmap is scaled across the whole table, per statistic block, per column, per row or per block of the first row variable.
 * `ifelse_multi()`: The assignments can now also be calculations and not just plain values or variables.
+* `load_file()`, `save_file()`: The `keep` and `keep_list` parameters now support the same range writing styles as `keep()` and `dropp()`, e.g. colon ranges (`age:education`) and hyphen pattern ranges (`age1-age3`).
 
 ### Changed functionality
 

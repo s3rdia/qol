@@ -39,6 +39,10 @@ content_report <- function(data_frame,
     # Measure the time
     print_start_message()
 
+    # Capture the name of the passed data frame before it is reassigned below.
+    # Otherwise substitute() returns the data frame value instead of the name.
+    data_frame_name <- deparse(substitute(data_frame))
+
     # Remove internal qol attributes so they don't leak into the result
     data_frame <- strip_qol_attributes(data_frame)
 
@@ -60,7 +64,7 @@ content_report <- function(data_frame,
     n_vars <- collapse::fncol(data_frame)
 
     global_info <- list(
-        name           = deparse(substitute(data_frame)),
+        name           = data_frame_name,
         type           = class(data_frame)[[1]],
         n_obs          = n_obs,
         n_vars         = n_vars,
@@ -147,7 +151,7 @@ content_report <- function(data_frame,
                          sprintf("%-15s: %s", "Type",           global_info[["type"]]),
                          sprintf("%-15s: %d", "Observations",   global_info[["n_obs"]]),
                          sprintf("%-15s: %d", "Variables",      global_info[["n_vars"]]),
-                         sprintf("%-15s: %d", "Cells",          global_info[["total_cells"]]),
+                         sprintf("%-15s: %d", "Cells",          global_info[["n_cells"]]),
                          sprintf("%-15s: %s", "Memory Usage",   global_info[["memory_usage"]]),
                          sprintf("%-15s: %d", "Duplicate Vars", global_info[["duplicate_vars"]]),
                          sprintf("%-15s: %d", "Duplicate Rows", global_info[["duplicate_rows"]]),
