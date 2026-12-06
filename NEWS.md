@@ -16,6 +16,7 @@
 * `discrete_format()`: New `.copy` keyword adds provided values as labels. (30.11.2026)
 * `discrete_format()`, `interval_format()`: New `.total` keyword includes all values of the variable the format is applied to. In `interval_format()` it behaves like `c("low", "high")`, in `discrete_format()` it is resolved to the unique values of the variable when the format is applied. (30.11.2026)
 * `excel_output_style()`: New parameter `heatmap_region` controls whether the `any_table()` heatmap is scaled across the whole table, per statistic block, per column, per row or per block of the first row variable. (03.12.2026)
+* `ifelse_multi()`: The assignments can now also be calculations and not just plain values or variables. (06.12.2026)
 
 ### Changed functionality
 
@@ -48,6 +49,7 @@
 * `save_file_multi()`, `load_file_multi()`: `keep_list` now also accepts a vector or a list of vectors stored in an object. (03.12.2026)
 * `macro()`, `apply_macro()`: Macro variables passed through wrapper function arguments are now also resolved inside `compute.()`. (04.12.2026)
 * `recode.()`, `recode_multi()`: Variable names can now be passed through parameters of an enclosing custom function. This also works when `recode.()` is used inside `compute.()`. (04.12.2026)
+* `save_file()`, `load_file()`: Unquoted variable names in the `keep` parameter are now resolved correctly instead of erroring. (06.12.2026)
 
 ### Optimization
 
@@ -58,6 +60,8 @@
 
 * `any_table()`: Added the `block` keywords within `var_labels` to the first example. (04.11.2026)
 * `create_table_of_contents()`: Now sets the table of contents sheet to active, so the intended view is also achieved with openxlsx2 as of v1.31. (07.11.2026)
+* `else.()`: The condition label printed for an assignment now reads "Not handled by previous conditions". (06.12.2026)
+* `README`, `DESCRIPTION`: Removed `DeepWiki` link because it caused false positives in CRAN checks lately. (06.12.2026)
 
 # qol 1.3.6
 

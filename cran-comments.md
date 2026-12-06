@@ -17,6 +17,7 @@ Last CRAN release was on 25.10.2026.
 * `discrete_format()`: New `.copy` keyword adds provided values as labels.
 * `discrete_format()`, `interval_format()`: New `.total` keyword includes all values of the variable the format is applied to. In `interval_format()` it behaves like `c("low", "high")`, in `discrete_format()` it is resolved to the unique values of the variable when the format is applied.
 * `excel_output_style()`: New parameter `heatmap_region` controls whether the `any_table()` heatmap is scaled across the whole table, per statistic block, per column, per row or per block of the first row variable.
+* `ifelse_multi()`: The assignments can now also be calculations and not just plain values or variables.
 
 ### Changed functionality
 
@@ -49,6 +50,7 @@ Last CRAN release was on 25.10.2026.
 * `save_file_multi()`, `load_file_multi()`: `keep_list` now also accepts a vector or a list of vectors stored in an object.
 * `macro()`, `apply_macro()`: Macro variables passed through wrapper function arguments are now also resolved inside `compute.()`.
 * `recode.()`, `recode_multi()`: Variable names can now be passed through parameters of an enclosing custom function. This also works when `recode.()` is used inside `compute.()`.
+* `save_file()`, `load_file()`: Unquoted variable names in the `keep` parameter are now resolved correctly instead of erroring.
 
 ### Optimization
 
@@ -59,6 +61,8 @@ Last CRAN release was on 25.10.2026.
 
 * `any_table()`: Added the `block` keywords within `var_labels` to the first example.
 * `create_table_of_contents()`: Now sets the table of contents sheet to active, so the intended view is also achieved with openxlsx2 as of v1.31.
+* `else.()`: The condition label printed for an assignment now reads "Not handled by previous conditions".
+* `README`, `DESCRIPTION`: Removed `DeepWiki` link because it caused false positives in CRAN checks lately.
 
 
 ## R CMD check results

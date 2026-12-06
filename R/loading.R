@@ -375,7 +375,8 @@ save_file <- function(data_frame,
 
         # In case an unnamed list was passed, just get the variable names as normal
         if (is.null(rename_keep)){
-            keep        <- get_origin_as_char(keep, keep_eval)
+            keep        <- tryCatch(get_origin_as_char(keep, keep_eval),
+                                    error = function(e) get_origin_as_char(NULL, keep_eval))
             rename_keep <- NULL
         }
         # In case a named list was passed, separate the names and elements into
@@ -383,6 +384,30 @@ save_file <- function(data_frame,
         else{
             keep        <- rename_keep
             rename_keep <- as.character(unlist(as.list(keep_eval)[-1]))
+        }
+    }
+    # Catch a user supplied unquoted column name or an object holding
+	# variable names from save_file_multi.
+    else if (is.symbol(keep_eval)){
+        keep_missing <- new.env()
+        keep_value   <- tryCatch(keep, error = function(e) keep_missing)
+
+        # Resolve the symbol to its name
+        if (identical(keep_value, keep_missing)){
+            keep        <- tryCatch(get_origin_as_char(NULL, keep_eval),
+                                    error = function(e) as.character(keep_eval))
+            rename_keep <- NULL
+        }
+        # A named vector is passed through by save_file_multi
+        else if (!is.null(keep_value) && !is.null(names(keep_value))){
+            rename_keep <- as.character(keep_value)
+            keep        <- names(keep_value)
+        }
+        # The symbol holds a vector or list of variable names
+        else if (!is.null(keep_value)){
+            keep        <- tryCatch(get_origin_as_char(keep_value, keep_eval),
+                                    error = function(e) get_origin_as_char(NULL, keep_eval))
+            rename_keep <- NULL
         }
     }
     # In case of save_file_multi keep ends up here as a vector
@@ -761,7 +786,8 @@ load_file <- function(path,
 
         # In case an unnamed list was passed, just get the variable names as normal
         if (is.null(rename_keep)){
-            keep        <- get_origin_as_char(keep, keep_eval)
+            keep        <- tryCatch(get_origin_as_char(keep, keep_eval),
+                                    error = function(e) get_origin_as_char(NULL, keep_eval))
             rename_keep <- NULL
         }
         # In case a named list was passed, separate the names and elements into
@@ -769,6 +795,30 @@ load_file <- function(path,
         else{
             keep        <- rename_keep
             rename_keep <- as.character(unlist(as.list(keep_eval)[-1]))
+        }
+    }
+    # Catch a user supplied unquoted column name or an object holding
+	# variable names from load_file_multi.
+    else if (is.symbol(keep_eval)){
+        keep_missing <- new.env()
+        keep_value   <- tryCatch(keep, error = function(e) keep_missing)
+
+        # Resolve the symbol to its name
+        if (identical(keep_value, keep_missing)){
+            keep        <- tryCatch(get_origin_as_char(NULL, keep_eval),
+                                    error = function(e) as.character(keep_eval))
+            rename_keep <- NULL
+        }
+        # A named vector is passed through by load_file_multi
+        else if (!is.null(keep_value) && !is.null(names(keep_value))){
+            rename_keep <- as.character(keep_value)
+            keep        <- names(keep_value)
+        }
+        # The symbol holds a vector or list of variable names
+        else if (!is.null(keep_value)){
+            keep        <- tryCatch(get_origin_as_char(keep_value, keep_eval),
+                                    error = function(e) get_origin_as_char(NULL, keep_eval))
+            rename_keep <- NULL
         }
     }
     # In case of load_file_multi keep ends up here as a vector

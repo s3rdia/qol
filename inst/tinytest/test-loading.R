@@ -95,6 +95,14 @@ expect_equal(names(fst_keep), c("STATE", "aGe", "Sex"), info = "Loading files wi
 expect_equal(names(rds_keep), c("STATE", "aGe", "Sex"), info = "Loading files with keep_var_order keeps variables in order")
 
 
+# Loading file with keep works for unquoted bare symbol
+example_fst <- system.file("extdata", "qol_example_data_fst.fst", package = "qol")
+
+load_keep <- load_file(dirname(example_fst), basename(example_fst), keep = age)
+
+expect_equal(names(load_keep), "age", info = "Loading file with keep works for unquoted bare symbol")
+
+
 # Loading files with named list renames variables
 fst_file <- system.file("extdata", "qol_example_data_fst.fst", package = "qol")
 
@@ -269,6 +277,21 @@ rds_df <- load_file(dirname(rds_file), basename(rds_file))
 
 expect_equal(names(fst_df), c("sex", "age", "state"), info = "Saving file with keep works correctly")
 expect_equal(names(rds_df), c("sex", "age", "state"), info = "Saving file with keep works correctly")
+
+
+# Saving file with keep works for unquoted bare symbol
+fst_file <- tempfile(fileext = ".fst")
+rds_file <- tempfile(fileext = ".rds")
+on.exit(unlink(c(fst_file, rds_file)), add = TRUE)
+
+dummy_df1 |> save_file(dirname(fst_file), basename(fst_file), keep = sex)
+dummy_df1 |> save_file(dirname(rds_file), basename(rds_file), keep = sex)
+
+fst_df <- load_file(dirname(fst_file), basename(fst_file))
+rds_df <- load_file(dirname(rds_file), basename(rds_file))
+
+expect_equal(names(fst_df), "sex", info = "Saving file with keep works for unquoted bare symbol")
+expect_equal(names(rds_df), "sex", info = "Saving file with keep works for unquoted bare symbol")
 
 
 # Saving files with named list renames variables

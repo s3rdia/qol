@@ -122,6 +122,9 @@ running_number <- function(data_frame,
 #'
 #' @param first [mark_case()]: If TRUE marks the first case within a group, otherwise
 #' the last case.
+#' @param sort [mark_case()]: FALSE by default. If TRUE sorts the data frame by the provided by variables
+#' before marking the cases. In this case multiple by variables can be provided, which
+#' are all used to form the group.
 #'
 #' @return
 #' [mark_case()]: Returns a vector containing a the marking for first or last cases.
@@ -132,12 +135,19 @@ running_number <- function(data_frame,
 #' my_data[["last"]]  <- my_data |> mark_case(by    = household_id,
 #'                                            first = FALSE)
 #'
+#' # When you activate the "sort" parameter you can provide variable vectors.
+#' # The data frame is then sorted before cases are marked.
+#' my_data[["first_sorted"]] <- my_data |>
+#'     mark_case(by   = c(year, state, household_id),
+#'               sort = TRUE)
+#'
 #' @rdname retain
 #'
 #' @export
 mark_case <- function(data_frame,
                       by       = NULL,
-                      first    = TRUE){
+                      first    = TRUE,
+                      sort     = FALSE){
     # Measure the time
     print_start_message(suppress = TRUE)
 
@@ -148,12 +158,19 @@ mark_case <- function(data_frame,
     # Convert to character vectors
     by <- get_origin_as_char(by, substitute(by))
 
+    # Remember whether any by variables were provided at all. Without provided
+    # variables mark_case() intentionally marks the first/last case of the whole
+    # data frame.
+    by_was_provided <- length(by) > 0
+
     # Make sure that the variables provided are part of the data frame.
     by <- data_frame |> part_of_df(by)
 
-    # If the user specified a vector of by variables, only take the last one, as this is
-    # most likely the group in which the first and last cases should be marked.
-    if (length(by) > 1){
+    # If the user specified a vector of by variables, only take the last one, as
+    # this is most likely the group in which the first and last cases should be
+    # marked. Do this only when sorting is FALSE otherwise all by variables are
+    # used to form the group.
+    if (length(by) > 1 && !sort){
         print_message("NOTE", c("Cases are marked in current data frame order. Only last variable",
 								"'[by]' inside provided <by> vector will be used."), by = by[length(by)])
 
@@ -164,20 +181,26 @@ mark_case <- function(data_frame,
     # Retain
     ###########################################################################
 
-    # In case by variable is specified, mark first/last case per group in current order
-    if (length(by) == 1){
-        # The trick in marking cases is, to offset check the same vector by one.
-        # A TRUE offset check means, that the value has changed. FALSE means value is the
-        # same, so we are still in the same group.
-        # Mark first cases by placing the missing TRUE value at the front, meaning: Shift down the whole
-        # vector by one.
+    # In case by variables should be sorted before marking the cases
+    if (length(by) > 0 && sort){
+        data_frame <- data_frame |> data.table::setorderv(cols    = by,
+                                                          order   = 1,
+                                                          na.last = TRUE)
+    }
+
+    # In case by variables are specified, mark first/last case per group
+    if (length(by) >= 1){
+        # Select the grouping variables in a way that works for data frames and
+        # data tables alike.
+        group_key <- collapse::fselect(data_frame, by)
+
+        # Mark first cases by flagging the first occurrence of each group.
         if (first){
-            variable <- !duplicated(data_frame[[by]])
+            variable <- !duplicated(group_key)
         }
-        # Mark last cases by placing the missing TRUE value at the back, meaning: Shift up the whole
-        # vector by one.
+        # Mark last cases by flagging the last occurrence of each group.
         else{
-            variable <- !duplicated(data_frame[[by]], fromLast = TRUE)
+            variable <- !duplicated(group_key, fromLast = TRUE)
         }
     }
     # In case no by variable is specified, mark first/last case of whole data frame

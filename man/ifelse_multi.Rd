@@ -114,6 +114,10 @@ my_data[["notNA"]] <- my_data |> ifelse_multi(" education != . " = 1, else. = 0)
 my_data[["income_mix"]] <- my_data |>
     ifelse_multi(" age < 50 " = income, else. = expenses)
 
+# Assignments can also be calculations
+my_data[["income_calc"]] <- my_data |>
+    ifelse_multi(" age < 50 " = income * 2, else. = expenses * 2)
+
 }
 \seealso{
 Conditions: \code{\link[=if.]{if.()}}, \code{\link[=else_if.]{else_if.()}}, \code{\link[=else.]{else.()}}

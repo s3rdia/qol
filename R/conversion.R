@@ -152,6 +152,17 @@ dots_to_char <- function(...){
             return(unlist(lapply(as.list(expression)[-1], resolve_expression), use.names = FALSE))
         }
 
+        # General call expressions (e.g. vars[[i]] / vars[i] / df$col) have to be
+        # evaluated, because their tokens are not variable names.
+        if (is.call(expression) && is.symbol(expression[[1]]) &&
+            as.character(expression[[1]]) %in% c("[[", "[", "$")){
+            resolved <- evaluate_call_to_char(expression)
+
+            if (!is.null(resolved)){
+                return(resolved)
+            }
+        }
+
         args_to_char(expression)
     }
 

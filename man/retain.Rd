@@ -11,7 +11,7 @@
 \usage{
 running_number(data_frame, by = NULL, sort = FALSE, group_nr = FALSE)
 
-mark_case(data_frame, by = NULL, first = TRUE)
+mark_case(data_frame, by = NULL, first = TRUE, sort = FALSE)
 
 retain_value(data_frame, values, by = NULL)
 
@@ -23,6 +23,10 @@ retain_variables(data_frame, ..., order_last = FALSE)
 \item{data_frame}{The data frame in which to compute retained variables.}
 
 \item{by}{By group in which to compute the retained variable.}
+
+\item{sort}{\code{\link[=mark_case]{mark_case()}}: FALSE by default. If TRUE sorts the data frame by the provided by variables
+before marking the cases. In this case multiple by variables can be provided, which
+are all used to form the group.}
 
 \item{first}{\code{\link[=mark_case]{mark_case()}}: If TRUE marks the first case within a group, otherwise
 the last case.}
@@ -136,6 +140,12 @@ my_data[["run_group"]] <- my_data |>
 my_data[["first"]] <- my_data |> mark_case(by = household_id)
 my_data[["last"]]  <- my_data |> mark_case(by    = household_id,
                                            first = FALSE)
+
+# When you activate the "sort" parameter you can provide variable vectors.
+# The data frame is then sorted before cases are marked.
+my_data[["first_sorted"]] <- my_data |>
+    mark_case(by   = c(year, state, household_id),
+              sort = TRUE)
 
 # Retain first value without grouping
 my_data[["first_weight"]] <- my_data |> retain_value(value = weight)

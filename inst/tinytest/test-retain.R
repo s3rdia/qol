@@ -63,6 +63,29 @@ expect_equal(test_df[["first"]], c(1, 0, 1, 1, 0), info = "Mark first and last c
 expect_equal(test_df[["last"]],  c(0, 1, 1, 0, 1), info = "Mark first and last cases with by")
 
 
+# Mark first and last cases with by and sort
+sort_first_df <- data.frame(
+    var1 = c(2, 1, 2, 1, 1, 2),
+    var2 = c(1, 1, 2, 2, 1, 2),
+    var3 = 1:6)
+
+sort_first_df[["first"]] <- sort_first_df |> mark_case(by = c(var1, var2), sort = TRUE)
+
+expect_equal(sort_first_df[["first"]], c(1, 0, 1, 1, 1, 0), info = "Mark first cases with by and sort")
+expect_equal(sort_first_df[["var1"]],  c(1, 1, 1, 2, 2, 2), info = "Mark first cases with by and sort")
+expect_equal(sort_first_df[["var2"]],  c(1, 1, 2, 1, 2, 2), info = "Mark first cases with by and sort")
+
+
+sort_last_df <- data.frame(
+    var1 = c(2, 1, 2, 1, 1, 2),
+    var2 = c(1, 1, 2, 2, 1, 2),
+    var3 = 1:6)
+
+sort_last_df[["last"]] <- sort_last_df |> mark_case(by = c(var1, var2), first = FALSE, sort = TRUE)
+
+expect_equal(sort_last_df[["last"]], c(0, 1, 1, 1, 0, 1), info = "Mark last cases with by and sort")
+
+
 # Retain value without by
 test_df[["retain_value"]] <- test_df |>
     retain_value(values = var_num)

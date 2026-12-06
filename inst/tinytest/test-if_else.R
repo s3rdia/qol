@@ -936,6 +936,53 @@ result <- ifelse_df |> ifelse_multi("age < 30" = sex, else. = var1)
 expect_equal(result, c(1, 2, 10, 20, 10), info = "ifelse_multi can assign the values of variables")
 
 
+# ifelse_multi can run calculations in the assignments
+result <- ifelse_df |> ifelse_multi("age < 18" = var1 * 2,
+                                    "age < 65" = var1 + 1,
+                                    else.      = var1 - 1)
+
+expect_equal(result, c(20, 21, 11, 19, 9), info = "ifelse_multi can run calculations in the assignments")
+
+
+# ifelse_multi keeps calculations numeric when combined with plain values
+result <- ifelse_df |> ifelse_multi("age < 18" = 999, else. = var1 * 2)
+
+expect_equal(result, c(999, 40, 20, 40, 20), info = "ifelse_multi keeps calculations numeric when combined with plain values")
+expect_true(is.numeric(result), info = "ifelse_multi keeps calculations numeric when combined with plain values")
+
+
+# ifelse_multi converts to character when calculations are combined with text
+result <- ifelse_df |> ifelse_multi("age < 18" = "young", else. = var1 * 2)
+
+expect_equal(result, c("young", "40", "20", "40", "20"), info = "ifelse_multi converts to character when calculations are combined with text")
+
+
+# ifelse_multi resolves calculations from wrapper function arguments
+calc_wrapper <- function(data, multiplier){
+    data |> ifelse_multi("age < 18" = var1 * multiplier, else. = 0)
+}
+
+result <- calc_wrapper(ifelse_df, 2)
+
+expect_equal(result, c(20, 0, 0, 0, 0), info = "ifelse_multi resolves calculations from wrapper function arguments")
+
+
+# ifelse_multi runs calculations inside compute.
+result_df <- compute.(ifelse_df, newvar = ifelse_multi("age < 18" = var1 * 2, else. = 0))
+
+expect_equal(result_df[["newvar"]], c(20, 0, 0, 0, 0), info = "ifelse_multi runs calculations inside compute.")
+
+
+# ifelse_multi runs calculations inside compute. within a wrapper function
+compute_wrapper <- function(data, multiplier){
+    compute.(data, newvar = ifelse_multi("age < 18" = var1 * multiplier, else. = 0))
+}
+
+result_df <- compute_wrapper(ifelse_df, 2)
+
+expect_equal(result_df[["newvar"]], c(20, 0, 0, 0, 0), info = "ifelse_multi runs calculations inside compute. within a wrapper function")
+
+
 # ifelse_multi do_if condition is used on all other conditions
 result <- ifelse_df |> ifelse_multi(do_if = "sex == 1",
                                     "age < 18" = 1,

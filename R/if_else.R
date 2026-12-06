@@ -863,9 +863,6 @@ else. <- function(data_frame, ...){
     parent_env  <- parent.frame()
     assignments <- as.list(substitute(list(...)))[-1]
 
-    # else.() has no condition of its own, it applies to all remaining rows.
-    condition_text <- "Remaining NA values"
-
     # The condition and the variable assignments are torn apart here, so that
     # only the unique variable and vector names are captured as characters.
     used_variables <- unique(c(names(assignments), # Get all variables to which a value should be assigned
@@ -919,6 +916,8 @@ else. <- function(data_frame, ...){
             x
         })
     }
+
+    condition_text <- "Not handled by previous conditions"
 
     if (!chain_active && length(attr(data_frame, ".qol_do_if_select")) > 0){
         print_message("NOTE", c("A do_if() condition is active. The following statement is only",
@@ -1759,6 +1758,10 @@ end_all_do <- function(data_frame){
 #' my_data[["income_mix"]] <- my_data |>
 #'     ifelse_multi(" age < 50 " = income, else. = expenses)
 #'
+#' # Assignments can also be calculations
+#' my_data[["income_calc"]] <- my_data |>
+#'     ifelse_multi(" age < 50 " = income * 2, else. = expenses * 2)
+#'
 #' @export
 ifelse_multi <- function(data_frame,
                          ...,
@@ -1770,6 +1773,11 @@ ifelse_multi <- function(data_frame,
 
     # Remove internal qol attributes so they don't leak into the result
     data_frame <- strip_qol_attributes(data_frame)
+
+    # Keep the calling environment reachable. This makes it possible to use
+    # wrapper function arguments and other external objects inside the conditions
+    # and the calculations.
+    parent_env <- parent.frame()
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     # Convert conditions
@@ -1796,7 +1804,14 @@ ifelse_multi <- function(data_frame,
     char_values   <- vapply(conditions, is.character, logical(1))
 
     if (any(char_values)){
-        result_values[char_values] <- lapply(conditions[char_values], apply_macro)
+        result_values[char_values] <- lapply(conditions[char_values], function(char_value){
+            # Keep missing character values as they are
+            if (length(char_value) == 1 && is.na(char_value)){
+                return(char_value)
+            }
+
+            apply_macro(char_value)
+        })
     }
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1804,17 +1819,14 @@ ifelse_multi <- function(data_frame,
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     flag_missing_else <- missing(else.)
-    variable_names    <- names(data_frame)
 
-    # Keep the else. expression unevaluated so that column names stay symbols.
-    # If it points to an external variable instead of a column, evaluate it
-    # right away in the calling environment.
+    # Keep the else. expression unevaluated so that column names stay symbols and
+    # calculations can be resolved in the data frame later on.
     else. <- substitute(else.)
 
-    if (is.name(else.) && !as.character(else.) %in% variable_names){
-        else. <- tryCatch(eval(else., envir = parent.frame()), error = function(e){
-            else.
-        })
+    # Resolve macro variables in a literal character else. value
+    if (is.character(else.) && !anyNA(else.)){
+        else. <- apply_macro(else.)
     }
 
     # If no else. value is provided and any of the result values is NA, then keep
@@ -1828,55 +1840,6 @@ ifelse_multi <- function(data_frame,
 
         if (length(condition_variables) > 0){
             else. <- as.name(condition_variables[1])
-        }
-    }
-
-    # Look up of which type all the variables are
-    types <- vapply(c(result_values, list(else.)), function(element){
-        # Literal missing values count as numeric
-        if (identical(element, quote(NA)) ||
-            (is.atomic(element) && length(element) == 1 && is.na(element))){
-            return(TRUE)
-        }
-
-        # Variable names need to be looked up in the data frame
-        if (is.name(element)){
-            var_name <- as.character(element)
-
-            if (!var_name %in% variable_names){
-                print_message("ERROR", c("Variable [var] is not part of the data frame. Evaluation will be aborted."), var = var_name)
-                return(NA)
-            }
-
-            # Check if variable is numeric
-            is.numeric(data_frame[[var_name]])
-        }
-        # Check if value is numeric
-        else{
-            is.numeric(element)
-        }
-
-    }, logical(1))
-
-    # Set a flag whether the passed values are of the same type
-    is_mixed_type <- any(types) && any(!types)
-
-    # Check if a type conversion is needed
-    if (is_mixed_type){
-        print_message("NOTE", "Mixed value types found. Result will be converted to character.")
-
-        # Apply macro on character expressions
-        if (is.character(else.)){
-            else. <- macro(else.)
-        }
-        # In case of variable names alter the type in the provided data frame
-        else if (is.name(else.) && !identical(else., quote(NA))){
-            value_char               <- as.character(else.)
-            data_frame[[value_char]] <- as.character(data_frame[[value_char]])
-        }
-        # Otherwise convert the value directly
-        else{
-            else. <- as.character(eval(else., envir = data_frame))
         }
     }
 
@@ -1911,35 +1874,76 @@ ifelse_multi <- function(data_frame,
     }
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    # Evaluate conditions, values and else.
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+    # Evaluate everything in the data frame, but keep the calling environment
+    # reachable so that wrapper function arguments and other external objects can
+    # be used inside the conditions and the calculations.
+    eval_enclosure                 <- new.env(parent = parent_env)
+    eval_enclosure[["data_frame"]] <- data_frame
+
+    eval_in_data <- function(expression){
+        eval(expression, envir = data_frame, enclos = eval_enclosure)
+    }
+
+    condition_values <- lapply(parsed_conditions, eval_in_data)
+    result_values    <- lapply(result_values,     eval_in_data)
+    else_value       <- eval_in_data(else.)
+
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    # Harmonize value types
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+    # Determine the type of every value after it has been evaluated
+    value_types <- vapply(c(result_values, list(else_value)), function(value){
+        if (is.numeric(value)){
+            return("numeric")
+        }
+
+        if (is.logical(value)){
+            if (all(is.na(value))){
+                return(NA_character_)
+            }
+
+            return("logical")
+        }
+
+        if (is.character(value)){
+            return("character")
+        }
+
+        "character"
+    }, character(1))
+
+    value_types <- unique(value_types[!is.na(value_types)])
+
+    # If the values are of different types, everything is converted to character.
+    # A single character type is normalized as well so that fifelse always gets a
+    # plain character vector (e.g. no factors).
+    if (length(value_types) > 1){
+        print_message("NOTE", "Mixed value types found. Result will be converted to character.")
+
+        result_values <- lapply(result_values, as.character)
+        else_value    <- as.character(else_value)
+    }
+    else if (length(value_types) == 1 && value_types == "character"){
+        result_values <- lapply(result_values, as.character)
+        else_value    <- as.character(else_value)
+    }
+
+    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     # Put together the nested ifelse statement
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-    # The single conditions and assignments are now nested into multiple ifelse
-    # functions.
-    result <- else.
+    # The single conditions and assignments are nested into multiple fifelse calls
+    result <- else_value
 
-    for(i in rev(seq_along(conditions))){
-        value <- result_values[[i]]
-
-        # If there are mixed types
-        if (is_mixed_type){
-            # In case of variable names alter the type in the provided data frame
-            if (is.name(value) && !identical(value, quote(NA))){
-                value_char               <- as.character(value)
-                data_frame[[value_char]] <- as.character(data_frame[[value_char]])
-            }
-            # Otherwise convert the value directly
-            else{
-                value <- as.character(eval(value, envir = data_frame))
-            }
-        }
-
-        # Nest the ifelse statement together
-        result <- as.call(list(data.table::fifelse, parsed_conditions[[i]], value, result))
+    for(i in rev(seq_along(condition_values))){
+        result <- data.table::fifelse(condition_values[[i]],
+                                      result_values[[i]],
+                                      result)
     }
-
-    # Evaluate the nested ifelse functions and return result
-    result <- eval(result, envir = data_frame)
 
     print_closing()
 

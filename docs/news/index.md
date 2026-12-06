@@ -67,6 +67,9 @@
   [`any_table()`](https://s3rdia.github.io/qol/reference/any_table.md)
   heatmap is scaled across the whole table, per statistic block, per
   column, per row or per block of the first row variable. (03.12.2026)
+- [`ifelse_multi()`](https://s3rdia.github.io/qol/reference/ifelse_multi.md):
+  The assignments can now also be calculations and not just plain values
+  or variables. (06.12.2026)
 
 #### Changed functionality
 
@@ -186,6 +189,10 @@
   used inside
   [`compute.()`](https://s3rdia.github.io/qol/reference/compute..md).
   (04.12.2026)
+- [`save_file()`](https://s3rdia.github.io/qol/reference/save_load.md),
+  [`load_file()`](https://s3rdia.github.io/qol/reference/save_load.md):
+  Unquoted variable names in the `keep` parameter are now resolved
+  correctly instead of erroring. (06.12.2026)
 
 #### Optimization
 
@@ -204,6 +211,11 @@
 - [`create_table_of_contents()`](https://s3rdia.github.io/qol/reference/create_table_of_contents.md):
   Now sets the table of contents sheet to active, so the intended view
   is also achieved with openxlsx2 as of v1.31. (07.11.2026)
+- [`else.()`](https://s3rdia.github.io/qol/reference/if_else.md): The
+  condition label printed for an assignment now reads “Not handled by
+  previous conditions”. (06.12.2026)
+- `README`, `DESCRIPTION`: Removed `DeepWiki` link because it caused
+  false positives in CRAN checks lately. (06.12.2026)
 
 ## qol 1.3.6
 

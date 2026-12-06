@@ -80,4 +80,16 @@ expect_equal(return_param(c(age, sex, income, weight)), c("age", "sex", "income"
 expect_equal(return_param(c("age", "sex", "income", "weight")), c("age", "sex", "income", "weight"), info = "Convert ellipsis to character vector")
 
 
+# Convert indexed ellipsis arguments in a loop
+wrapper_dots <- function(...){
+    dots_to_char(...)
+}
+
+vars <- c("age", "sex", "education")
+
+for (i in seq_along(vars)){
+    expect_equal(wrapper_dots(vars[[i]]), vars[[i]], info = "Convert indexed ellipsis arguments in a loop")
+}
+
+
 set_no_print()

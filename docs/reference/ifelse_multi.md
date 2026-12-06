@@ -150,4 +150,8 @@ my_data[["notNA"]] <- my_data |> ifelse_multi(" education != . " = 1, else. = 0)
 # Pass in existing variable values
 my_data[["income_mix"]] <- my_data |>
     ifelse_multi(" age < 50 " = income, else. = expenses)
+
+# Assignments can also be calculations
+my_data[["income_calc"]] <- my_data |>
+    ifelse_multi(" age < 50 " = income * 2, else. = expenses * 2)
 ```
