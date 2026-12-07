@@ -18,6 +18,8 @@
 * `excel_output_style()`: New parameter `heatmap_region` controls whether the `any_table()` heatmap is scaled across the whole table, per statistic block, per column, per row or per block of the first row variable. (03.12.2026)
 * `ifelse_multi()`: The assignments can now also be calculations and not just plain values or variables. (06.12.2026)
 * `load_file()`, `save_file()`: The `keep` and `keep_list` parameters now support the same range writing styles as `keep()` and `dropp()`, e.g. colon ranges (`age:education`) and hyphen pattern ranges (`age1-age3`). (06.12.2026)
+* `mark_case()`: New `sort` parameter sorts the data frame by the provided by variables before marking the first or last case within a group. (06.12.2026)
+* `retain_value()`: New `sort` parameter sorts the data frame by the provided by variables before retaining the values. (07.12.2026)
 
 ### Changed functionality
 
@@ -51,6 +53,7 @@
 * `macro()`, `apply_macro()`: Macro variables passed through wrapper function arguments are now also resolved inside `compute.()`. (04.12.2026)
 * `recode.()`, `recode_multi()`: Variable names can now be passed through parameters of an enclosing custom function. This also works when `recode.()` is used inside `compute.()`. (04.12.2026)
 * `save_file()`, `load_file()`: Unquoted variable names in the `keep` parameter are now resolved correctly instead of erroring. (06.12.2026)
+* `compute.()`: Variables created in one assignment are now also visible to qol functions used in later assignments of the same call, e.g. `compute.(BMI = ..., BMI_mean = retain_stat(BMI, statistics = "mean"))`. Before, these functions received a stale copy of the data frame and the new variable was reported as missing. (07.12.2026)
 
 ### Optimization
 

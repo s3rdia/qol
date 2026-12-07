@@ -100,6 +100,20 @@ test_df[["retain_value"]] <- test_df |>
 expect_equal(test_df[["retain_value"]], c(1, 1, NA, 2, 2), info = "Retain value with by")
 
 
+# Retain value with by and sort
+sort_value_df <- data.frame(
+    var1  = c(2, 1, 2, 1, 1),
+    var2  = c(1, 1, 2, 2, 2),
+    value = c(10, 20, 30, 40, 50))
+
+sort_value_df[["retain_value"]] <- sort_value_df |>
+    retain_value(values = value, by = c(var1, var2), sort = TRUE)
+
+expect_equal(sort_value_df[["retain_value"]], c(20, 40, 40, 10, 30), info = "Retain value with by and sort")
+expect_equal(sort_value_df[["var1"]], c(1, 1, 1, 2, 2), info = "Retain value with by and sort")
+expect_equal(sort_value_df[["value"]], c(20, 40, 50, 10, 30), info = "Retain value with by and sort")
+
+
 # Retain character value
 test_df[["retain_value"]] <- test_df |>
       retain_value(values = var_char)

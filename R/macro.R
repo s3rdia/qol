@@ -94,7 +94,7 @@ find_macro_variable <- function(var_name, frames){
 #' In [rename_multi()] macros can be used in both the old and the new names,
 #' e.g. rename_multi("&old_var" = "&new_var").
 #'
-#' In [compute.]() macros can be used in the names of the variables to be created,
+#' In [compute.()] macros can be used in the names of the variables to be created,
 #' e.g. compute.("income_&region" = income).
 #'
 #' @examples

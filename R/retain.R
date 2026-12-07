@@ -234,6 +234,10 @@ mark_case <- function(data_frame,
 #' @return
 #' [retain_value()]: Returns a vector containing a retained value.
 #'
+#' @param sort [retain_value()]: FALSE by default. If TRUE sorts the data frame by the provided
+#' by variables before retaining the values. In this case multiple by variables can be provided,
+#' which are all used to form the group.
+#'
 #' @examples
 #' # Retain first value without grouping
 #' my_data[["first_weight"]] <- my_data |> retain_value(value = weight)
@@ -243,12 +247,19 @@ mark_case <- function(data_frame,
 #'     retain_value(values = c(weight, income),
 #'                  by     = c(state, household_id))
 #'
+#' # Retain first value inside a group which needs to be sorted beforehand
+#' my_data[["first_sorted"]] <- my_data |>
+#'     retain_value(values = weight,
+#'                  by     = c(state, household_id),
+#'                  sort   = TRUE)
+#'
 #' @rdname retain
 #'
 #' @export
 retain_value <- function(data_frame,
                          values,
-                         by = NULL){
+                         by   = NULL,
+                         sort = FALSE){
     # Measure the time
     print_start_message(suppress = TRUE)
 
@@ -281,6 +292,14 @@ retain_value <- function(data_frame,
     ###########################################################################
     # Retain
     ###########################################################################
+
+    # In case by variables should be sorted
+    if (length(by) > 0 && sort){
+        data_frame <- data_frame |>
+            data.table::setorderv(cols    = by,
+                                  order   = 1,
+                                  na.last = TRUE)
+    }
 
     # If there are no by variables provided carry a value forward through NA values
     # until a new value is hit, then carry this forward and so on.

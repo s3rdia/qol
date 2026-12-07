@@ -219,6 +219,11 @@ compute. <- function(data_frame,
 
     # Go trough each assignment and collect the translated calls
     for (entry in seq_along(assignments)){
+        # Keep the injected data_frame in sync with the variables computed so far,
+        # so that qol functions used in later assignments can see newly created
+        # variables. Without this the enclosure would keep the initial snapshot.
+        eval_enclosure[["data_frame"]] <- data_frame
+
         variable    <- names(assignments)[[entry]]
         calculation <- assignments[[entry]]
         calc_text   <- gsub("\\s+", " ", paste(deparse(calculation), collapse = " "))

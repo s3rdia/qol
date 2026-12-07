@@ -83,8 +83,8 @@ In
 macros can be used in both the old and the new names, e.g.
 rename_multi("&old_var" = "&new_var").
 
-In [compute.](https://s3rdia.github.io/qol/reference/compute.) macros
-can be used in the names of the variables to be created, e.g.
+In [`compute.()`](https://s3rdia.github.io/qol/reference/compute..md)
+macros can be used in the names of the variables to be created, e.g.
 compute.("income\_&region" = income).
 
 ## Examples

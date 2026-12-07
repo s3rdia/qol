@@ -29,7 +29,7 @@ running_number(data_frame, by = NULL, sort = FALSE, group_nr = FALSE)
 
 mark_case(data_frame, by = NULL, first = TRUE, sort = FALSE)
 
-retain_value(data_frame, values, by = NULL)
+retain_value(data_frame, values, by = NULL, sort = FALSE)
 
 retain_stat(data_frame, values, by = NULL, statistics = "sum")
 
@@ -48,9 +48,10 @@ retain_variables(data_frame, ..., order_last = FALSE)
 
 - sort:
 
-  `mark_case()`: FALSE by default. If TRUE sorts the data frame by the
-  provided by variables before marking the cases. In this case multiple
-  by variables can be provided, which are all used to form the group.
+  `retain_value()`: FALSE by default. If TRUE sorts the data frame by
+  the provided by variables before retaining the values. In this case
+  multiple by variables can be provided, which are all used to form the
+  group.
 
 - first:
 
@@ -194,6 +195,12 @@ my_data[["first_weight"]] <- my_data |> retain_value(value = weight)
 my_data[, c("household_weight", "household_icome")] <- my_data |>
     retain_value(values = c(weight, income),
                  by     = c(state, household_id))
+
+# Retain first value inside a group which needs to be sorted beforehand
+my_data[["first_sorted"]] <- my_data |>
+    retain_value(values = weight,
+                 by     = c(state, household_id),
+                 sort   = TRUE)
 
 # Retain sum without grouping
 my_data[["total_sum"]] <- my_data |> retain_stat(values = weight)

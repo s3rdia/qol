@@ -78,6 +78,6 @@ macros, e.g. list("&variable_name" = "&format_name").
 In \code{\link[=rename_multi]{rename_multi()}} macros can be used in both the old and the new names,
 e.g. rename_multi("&old_var" = "&new_var").
 
-In \url{compute.} macros can be used in the names of the variables to be created,
+In \code{\link[=compute.]{compute.()}} macros can be used in the names of the variables to be created,
 e.g. compute.("income_&region" = income).
 }

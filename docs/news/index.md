@@ -78,6 +78,12 @@
   [`dropp()`](https://s3rdia.github.io/qol/reference/keep_dropp.md),
   e.g. colon ranges (`age:education`) and hyphen pattern ranges
   (`age1-age3`). (06.12.2026)
+- [`mark_case()`](https://s3rdia.github.io/qol/reference/retain.md): New
+  `sort` parameter sorts the data frame by the provided by variables
+  before marking the first or last case within a group. (06.12.2026)
+- [`retain_value()`](https://s3rdia.github.io/qol/reference/retain.md):
+  New `sort` parameter sorts the data frame by the provided by variables
+  before retaining the values. (07.12.2026)
 
 #### Changed functionality
 
@@ -201,6 +207,12 @@
   [`load_file()`](https://s3rdia.github.io/qol/reference/save_load.md):
   Unquoted variable names in the `keep` parameter are now resolved
   correctly instead of erroring. (06.12.2026)
+- [`compute.()`](https://s3rdia.github.io/qol/reference/compute..md):
+  Variables created in one assignment are now also visible to qol
+  functions used in later assignments of the same call,
+  e.g. `compute.(BMI = ..., BMI_mean = retain_stat(BMI, statistics = "mean"))`.
+  Before, these functions received a stale copy of the data frame and
+  the new variable was reported as missing. (07.12.2026)
 
 #### Optimization
 

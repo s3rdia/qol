@@ -34,6 +34,14 @@ expected <- test_df[["var2"]] + test_df[["var3"]]
 expect_equal(result_df[["row_sum"]], expected, info = "Compute supports qol functions")
 
 
+# Compute passes newly created variables to qol functions in the same call
+result_df <- test_df |> compute.(new_var  = var2 * 10,
+                                 new_mean = retain_stat(new_var, statistics = "mean"))
+
+expect_equal(result_df[["new_var"]], c(10, 20, 30, 40, 50), info = "Compute passes new variables to qol functions")
+expect_equal(collapse::funique(result_df[["new_mean"]]), 30, info = "Compute passes new variables to qol functions")
+
+
 # Compute supports value assignment
 result_df <- test_df |> compute.(var4 = 1, var5 = "Hello")
 
