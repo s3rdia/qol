@@ -669,10 +669,32 @@ transpose_plus <- function(data_frame,
             values <- setdiff(names(data_frame), c(group_vars, "TYPE", "TYPE_NR", "DEPTH"))
         }
 
-        # Convert missing values into character NA so that the new transposed
-        # variable name isn't empty.
         transpose_method_vars <- collapse::funique(unlist(transpose_methods, use.names = FALSE))
 
+        # Build the expected column order per method from the original data
+        # types before the pivot variables are converted to character. The pivot
+        # orders wider columns by their first appearance, which is wrong if a
+        # category is missing in the first preserve group.
+        expected_pivot_names <- lapply(transpose_methods, function(method){
+            method_df <- data_frame
+
+            if (summarise){
+                combination <- paste(c(preserve, method), collapse = "+")
+                method_df   <- method_df[method_df[["TYPE"]] == combination, ]
+            }
+
+            expected <- order_column_names(method_df, method, values, formats)
+
+            # With only one value variable the pivot drops its name.
+            if (!is.null(expected) && length(values) == 1){
+                expected <- substring(expected, nchar(values) + 2L)
+            }
+
+            expected
+        })
+
+        # Convert missing values into character NA so that the new transposed
+        # variable name isn't empty.
         for (variable in transpose_method_vars){
             data_frame[[variable]] <- as.character(data_frame[[variable]])
             data_frame[[variable]][is.na(data_frame[[variable]])] <- "NA"
@@ -713,7 +735,9 @@ transpose_plus <- function(data_frame,
         # each pivot has to be done sequentially.
         print_step("MAJOR", "Transposing long to wide.")
 
-        for (method in transpose_methods){
+        for (i in seq_along(transpose_methods)){
+            method <- transpose_methods[[i]]
+
             print_step("MINOR", paste(method, collapse = " + "))
 
             transpose_df <- data_frame
@@ -737,6 +761,21 @@ transpose_plus <- function(data_frame,
                 none_NA_columns <- which(!is.na(names(transpose_df)) &
                                          !grepl("NA_|_NA", names(transpose_df)))
                 transpose_df    <- transpose_df |> collapse::fselect(none_NA_columns)
+            }
+
+            # Apply the expected column order. Columns not part of the expected
+            # names are appended in their current order.
+            expected_names <- expected_pivot_names[[i]]
+
+            if (length(expected_names) > 0L) {
+                current_columns <- names(transpose_df)
+                stripped_names  <- sub("\\.dup[0-9]+$", "", current_columns)
+
+                positions <- unique(c(which(current_columns %in% preserve),
+                                      match(expected_names, stripped_names, nomatch = 0L)))
+                positions <- positions[positions > 0L]
+
+                transpose_df <- collapse::colorderv(transpose_df, positions, pos = "front")
             }
 
             # Combine transposed data frames

@@ -196,7 +196,12 @@ compute. <- function(data_frame,
 
     list_entry_lengths <- lengths(content_list)
 
-    if (length(collapse::funique(list_entry_lengths)) > 1){
+    # Vectors of length 1 are treated as fixed values within a do over loop. So
+    # unequal lengths are only invalid if there is more than one actual vector
+    # length. E.g. c(45, 1) is allowed, c(45, 30) is not.
+    non_scalar_lengths <- collapse::funique(list_entry_lengths[list_entry_lengths != 1])
+
+    if (length(non_scalar_lengths) > 1){
         print_message("ERROR", c("Passed vectors are of unequal lengths. All vectors must have an",
 								 "equal number of elements. Evaluation will be aborted."))
         return(invisible(data_frame))
@@ -254,7 +259,7 @@ compute. <- function(data_frame,
 
             # Evaluate complete assignment first without condition
             expression <- get_custom_functions(calculation, parent_env)
-            value      <- suppressMessages(eval(expression, envir = data_frame, enclos = eval_enclosure))
+            value      <- eval(expression, envir = data_frame, enclos = eval_enclosure)
 
             # If there already is a variable with the given name pick the existing
             # value as fallback. The type of the calculated value always wins.
@@ -339,25 +344,43 @@ compute. <- function(data_frame,
 
             call_list <- list()
 
-            # Do over loop per element
-            for (element in seq_len(list_entry_lengths[1])){
-                # Get the respective first elements as symbols in a new list
+            # Do over loop per element. Entries of length 1 are fixed values and
+            # are therefore used in every iteration instead of being looped through.
+            loop_length <- max(list_entry_lengths)
+
+            for (element in seq_len(loop_length)){
+                # Get the respective elements as symbols in a new list. Fixed
+                # values (length 1) always keep their only element.
                 replace_list <- lapply(content_list, function(vector){
-                    if (is.numeric(vector)){
-                        expression <- vector[element]
+                    if (length(vector) == 1){
+                        index <- 1
                     }
                     else{
-                        expression <- as.name(vector[element])
+                        index <- element
+                    }
+
+                    if (is.numeric(vector)){
+                        expression <- vector[index]
+                    }
+                    else{
+                        expression <- as.name(vector[index])
                     }
                 })
 
                 # Get the target variable from the assignment list and look whether
                 # it is a vector or not. If it is a vector, extract the current element
-                # and use its name.
+                # and use its name. A fixed target name is used in every iteration.
                 target_variable <- variable
 
                 if (target_variable %in% names(content_list)){
-                    target_variable <- content_list[[target_variable]][element]
+                    if (length(content_list[[target_variable]]) == 1){
+                        target_index <- 1
+                    }
+                    else{
+                        target_index <- element
+                    }
+
+                    target_variable <- content_list[[target_variable]][target_index]
                 }
 
                 if (is.character(target_variable)){
@@ -367,7 +390,7 @@ compute. <- function(data_frame,
                 # Evaluate complete assignment first without condition
                 value_var  <- do.call(substitute, list(calculation, replace_list))
                 expression <- get_custom_functions(value_var, parent_env)
-                value      <- suppressMessages(eval(expression, envir = data_frame, enclos = eval_enclosure))
+                value      <- eval(expression, envir = data_frame, enclos = eval_enclosure)
 
                 if (is.null(condition_label)){
                     print_step("MINOR", "[target] = [value]", target = target_variable,

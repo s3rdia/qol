@@ -38,6 +38,45 @@ wide_df <- dummy_df |>
 expect_equal(names(wide_df), c("year", "1", "2", "NA"), info = "Simple long to wide transposition")
 
 
+# Missing values in the first preserve group don't change the column order
+ordering_df <- data.frame(year  = c(1, 1, 2, 2, 2),
+                          sex   = c(2, NA, 1, 2, NA),
+                          value = c(10, 30, 40, 50, 60))
+
+wide_df <- ordering_df |>
+    transpose_plus(preserve  = year,
+                   pivot     = "sex",
+                   values    = value,
+                   summarise = FALSE)
+
+expect_equal(names(wide_df), c("year", "1", "2", "NA"),
+             info = "Missing values in the first preserve group don't change the column order")
+
+wide_df <- ordering_df |>
+    transpose_plus(preserve = year,
+                   pivot    = "sex",
+                   values   = value,
+                   formats  = list(sex = discrete_format("Total"  = 1:2,
+                                                         "Male"   = 1,
+                                                         "Female" = 2)))
+
+expect_equal(names(wide_df), c("year", "Total", "Male", "Female", "NA"),
+             info = "Missing values in the first preserve group keep the format order")
+
+ordering_char_df <- data.frame(year  = c(1, 1, 2, 2, 2),
+                               sex   = c("low", NA, "high", "low", NA),
+                               value = c(10, 30, 40, 50, 60))
+
+wide_df <- ordering_char_df |>
+    transpose_plus(preserve  = year,
+                   pivot     = "sex",
+                   values    = value,
+                   summarise = FALSE)
+
+expect_equal(names(wide_df), c("year", "high", "low", "NA"),
+             info = "Missing values in the first preserve group keep the sorted character order")
+
+
 # Long to wide without values supplied creates counts
 wide_df <- dummy_df |>
     transpose_plus(preserve = year,

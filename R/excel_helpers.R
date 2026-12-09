@@ -2055,11 +2055,11 @@ modify_output_style <- function(style_to_modify, ...){
 ###############################################################################
 # Number formats for any_table
 ###############################################################################
-#' Number Formats Used by [any_table()]
+#' Number Formats
 #'
 #' @description
 #' Set individual number formats for the different statistics in tables produced
-#' with [any_table()].
+#' with [any_table()] and [export_with_style()].
 #'
 #' @param pct_excel Number format for percentage applied in Excel workbook.
 #' @param freq_excel Number format for frequency applied in Excel workbook.

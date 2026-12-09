@@ -154,6 +154,23 @@ new_options <- get_footnotes()
 expect_equal(new_options, c("Footnote1", "Footnote2"), info = "Set global footnotes")
 
 
+# Reset global labels, titles and footnotes
+set_labels(NULL)
+
+new_options <- get_labels()
+
+expect_equal(length(new_options[["var_labels"]]),  0, info = "Reset global labels")
+expect_equal(length(new_options[["stat_labels"]]), 0, info = "Reset global labels")
+
+set_titles(NULL)
+
+expect_equal(get_titles(), NULL, info = "Reset global titles")
+
+set_footnotes(NULL)
+
+expect_equal(get_footnotes(), NULL, info = "Reset global footnotes")
+
+
 # Set global threads
 set_threads(1)
 

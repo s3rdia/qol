@@ -213,6 +213,22 @@
   e.g. `compute.(BMI = ..., BMI_mean = retain_stat(BMI, statistics = "mean"))`.
   Before, these functions received a stale copy of the data frame and
   the new variable was reported as missing. (07.12.2026)
+- [`summarise_plus()`](https://s3rdia.github.io/qol/reference/summarise_plus.md):
+  When no `values` were provided but a `weight` variable was, only the
+  unweighted frequency was returned. Now weighted and unweighted
+  frequencies are computed. (09.12.2026)
+- [`compute.()`](https://s3rdia.github.io/qol/reference/compute..md): In
+  a do over loop, vectors of length 1 are now treated as fixed values
+  instead of aborting because of unequal lengths. (09.12.2026)
+- [`transpose_plus()`](https://s3rdia.github.io/qol/reference/transpose_plus.md):
+  The pivoted columns are now put into the user provided order even if a
+  category is missing in the first preserve group. Before, they were
+  ordered by their first appearance. (09.12.2026)
+- [`compute.()`](https://s3rdia.github.io/qol/reference/compute..md):
+  Notes, warnings and errors from qol functions used inside
+  [`compute.()`](https://s3rdia.github.io/qol/reference/compute..md) are
+  now displayed. Before, they were suppressed, so failing calls could
+  look like they ran without an error. (09.12.2026)
 
 #### Optimization
 

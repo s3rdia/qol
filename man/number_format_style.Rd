@@ -2,7 +2,7 @@
 % Please edit documentation in R/excel_helpers.R
 \name{number_format_style}
 \alias{number_format_style}
-\title{Number Formats Used by \code{\link[=any_table]{any_table()}}}
+\title{Number Formats}
 \usage{
 number_format_style(
   pct_excel = "0.0",
@@ -109,7 +109,7 @@ Returns a list of named number format options.
 }
 \description{
 Set individual number formats for the different statistics in tables produced
-with \code{\link[=any_table]{any_table()}}.
+with \code{\link[=any_table]{any_table()}} and \code{\link[=export_with_style]{export_with_style()}}.
 }
 \details{
 \code{\link[=number_format_style]{number_format_style()}} is based on 'SAS' number formats and the Output Delivery

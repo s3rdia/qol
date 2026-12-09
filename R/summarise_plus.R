@@ -299,9 +299,10 @@ summarise_plus <- function(data_frame,
     # Weight
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-    weight     <- get_origin_as_char(weight, substitute(weight))
-    data_frame <- data_frame |> check_weight(weight)
-    weight_var <- ".temp_weight"
+    weight      <- get_origin_as_char(weight, substitute(weight))
+    flag_weight <- length(weight) == 1 && weight %in% names(data_frame) && is.numeric(data_frame[[weight]])
+    data_frame  <- data_frame |> check_weight(weight)
+    weight_var  <- ".temp_weight"
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     # Merge back
@@ -481,7 +482,9 @@ summarise_plus <- function(data_frame,
 
                 # If there are no values provided and the default statistics are
                 # chosen, then only use freq, because sum and freq are identical.
-                if (identical(statistics, c("sum", "freq"))){
+                # If a weight variable is provided both are kept, since then they
+                # produce weighted and unweighted results.
+                if (identical(statistics, c("sum", "freq")) && !flag_weight){
                     statistics     <- "freq"
                     requested      <- "freq"
                     valid_stats    <- "freq"
@@ -522,7 +525,9 @@ summarise_plus <- function(data_frame,
 
             # If there are no values provided and the default statistics are
             # chosen, then only use freq, because sum and freq are identical.
-            if (identical(statistics, c("sum", "freq"))){
+            # If a weight variable is provided both are kept, since then they
+            # produce weighted and unweighted results.
+            if (identical(statistics, c("sum", "freq")) && !flag_weight){
                 statistics     <- "freq"
                 requested      <- "freq"
                 valid_stats    <- "freq"

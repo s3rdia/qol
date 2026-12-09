@@ -136,6 +136,14 @@
 <code><a href="../reference/save_load.html">save_file()</a></code>, <code><a href="../reference/save_load.html">load_file()</a></code>: Unquoted variable names in the <code>keep</code> parameter are now resolved correctly instead of erroring. (06.12.2026)</li>
 <li>
 <code><a href="../reference/compute..html">compute.()</a></code>: Variables created in one assignment are now also visible to qol functions used in later assignments of the same call, e.g. <code>compute.(BMI = ..., BMI_mean = retain_stat(BMI, statistics = "mean"))</code>. Before, these functions received a stale copy of the data frame and the new variable was reported as missing. (07.12.2026)</li>
+<li>
+<code><a href="../reference/summarise_plus.html">summarise_plus()</a></code>: When no <code>values</code> were provided but a <code>weight</code> variable was, only the unweighted frequency was returned. Now weighted and unweighted frequencies are computed. (09.12.2026)</li>
+<li>
+<code><a href="../reference/compute..html">compute.()</a></code>: In a do over loop, vectors of length 1 are now treated as fixed values instead of aborting because of unequal lengths. (09.12.2026)</li>
+<li>
+<code><a href="../reference/transpose_plus.html">transpose_plus()</a></code>: The pivoted columns are now put into the user provided order even if a category is missing in the first preserve group. Before, they were ordered by their first appearance. (09.12.2026)</li>
+<li>
+<code><a href="../reference/compute..html">compute.()</a></code>: Notes, warnings and errors from qol functions used inside <code><a href="../reference/compute..html">compute.()</a></code> are now displayed. Before, they were suppressed, so failing calls could look like they ran without an error. (09.12.2026)</li>
 </ul></div>
 <div class="section level4">
 <h4 id="optimization-1-3-7">Optimization<a class="anchor" aria-label="anchor" href="#optimization-1-3-7"></a></h4>

@@ -79,6 +79,23 @@ expect_true(collapse::funique(do_over_df[["NEW_VAR1"]]) == 1, info = "Compute as
 expect_true(collapse::funique(do_over_df[["NEW_VAR2"]]) == 2, info = "Compute as do over loop")
 
 
+# Compute as do over loop treats vectors of length 1 as fixed values
+variables  <- c("NEW_VAR1", "NEW_VAR2", "NEW_VAR3")
+values     <- c(1, 2, 3)
+multiplier <- 10
+
+do_over_df <- test_df |> compute.(variables = values * multiplier)
+
+expect_true(all(c("NEW_VAR1", "NEW_VAR2", "NEW_VAR3") %in% names(do_over_df)),
+            info = "Compute as do over loop treats vectors of length 1 as fixed values")
+expect_equal(collapse::funique(do_over_df[["NEW_VAR1"]]), 10,
+             info = "Compute as do over loop treats vectors of length 1 as fixed values")
+expect_equal(collapse::funique(do_over_df[["NEW_VAR2"]]), 20,
+             info = "Compute as do over loop treats vectors of length 1 as fixed values")
+expect_equal(collapse::funique(do_over_df[["NEW_VAR3"]]), 30,
+             info = "Compute as do over loop treats vectors of length 1 as fixed values")
+
+
 # Compute handles multiple assignments
 variables  <- c("NEW_VAR1", "NEW_VAR2")
 values     <- c(1, 2)
@@ -144,6 +161,27 @@ expect_true("var4" %in% names(result_df))
 expect_equal(collapse::funique(result_df[["var4"]]), 2,
              info = "The last assignment to a duplicated variable name overwrites the earlier one")
 
+
+# Inner notes are displayed when used inside compute
+note_df <- test_df
+note_df[["factor_var"]] <- factor(c("a", "a", "b", "b", "b"))
+
+factor_format <- discrete_format("A" = "a", "B" = "b")
+
+result_df <- note_df |> compute.(new_var = recode.(factor_var = factor_format))
+
+expect_message(print_stack_as_messages("NOTE"), "is a factor variable",
+               info = "Inner notes are displayed when used inside compute")
+
+
+# Inner warnings are displayed when used inside compute
+multilabel_format <- discrete_format("A" = 1:2, "B" = 2:3)
+
+result_df <- test_df |> compute.(new_var = recode.(var2 = multilabel_format))
+
+expect_warning(print_stack_as_messages("WARNING"), "is a multilabel",
+               info = "Inner warnings are displayed when used inside compute")
+
 ###############################################################################
 # Abort checks
 ###############################################################################
@@ -161,6 +199,13 @@ values     <- c(1, 2)
 do_over_df <- test_df |> compute.(variables = values)
 
 expect_error(print_stack_as_messages("ERROR"), "Passed vectors are of unequal lengths.", info = "Compute aborts with no assignment")
+
+
+# Inner errors are displayed when used inside compute
+result_df <- test_df |> compute.(new_var = retain_value())
+
+expect_error(print_stack_as_messages("ERROR"), "Must provide <values> to retain",
+             info = "Inner errors are displayed when used inside compute")
 
 
 set_no_print()

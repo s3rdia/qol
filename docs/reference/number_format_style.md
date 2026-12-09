@@ -1,8 +1,9 @@
-# Number Formats Used by [`any_table()`](https://s3rdia.github.io/qol/reference/any_table.md)
+# Number Formats
 
 Set individual number formats for the different statistics in tables
 produced with
-[`any_table()`](https://s3rdia.github.io/qol/reference/any_table.md).
+[`any_table()`](https://s3rdia.github.io/qol/reference/any_table.md) and
+[`export_with_style()`](https://s3rdia.github.io/qol/reference/export_with_style.md).
 
 ## Usage
 

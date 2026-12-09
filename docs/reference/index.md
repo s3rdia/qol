@@ -34,10 +34,7 @@
   : Modify Style for 'Excel' Table Outputs
 
 - [`number_format_style()`](https://s3rdia.github.io/qol/reference/number_format_style.md)
-  :
-
-  Number Formats Used by
-  [`any_table()`](https://s3rdia.github.io/qol/reference/any_table.md)
+  : Number Formats
 
 - [`modify_number_formats()`](https://s3rdia.github.io/qol/reference/modify_number_formats.md)
   :

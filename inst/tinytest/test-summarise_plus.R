@@ -443,6 +443,16 @@ expect_equal(collapse::fncol(result_df), 5, info = "Simplest form without specif
 expect_true(!"income_sum" %in% names(result_df), info = "Simplest form without specifying statistics and without values leads to only freq output")
 
 
+# Without values but with a weight variable weighted and unweighted frequencies are output
+result_df <- dummy_df |>
+    summarise_plus(class  = year,
+                   weight = weight)
+
+expect_equal(collapse::fncol(result_df), 6, info = "Without values but with a weight variable weighted and unweighted frequencies are output")
+expect_true(all(c(".temp_values_sum", ".temp_values_freq") %in% names(result_df)),
+            info = "Without values but with a weight variable weighted and unweighted frequencies are output")
+
+
 # Weighted vs. unweighted output
 result_df1 <- dummy_df |>
     summarise_plus(class  = year,

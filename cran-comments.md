@@ -55,6 +55,10 @@ Last CRAN release was on 25.10.2026.
 * `recode.()`, `recode_multi()`: Variable names can now be passed through parameters of an enclosing custom function. This also works when `recode.()` is used inside `compute.()`.
 * `save_file()`, `load_file()`: Unquoted variable names in the `keep` parameter are now resolved correctly instead of erroring.
 * `compute.()`: Variables created in one assignment are now also visible to qol functions used in later assignments of the same call, e.g. `compute.(BMI = ..., BMI_mean = retain_stat(BMI, statistics = "mean"))`. Before, these functions received a stale copy of the data frame and the new variable was reported as missing.
+* `summarise_plus()`: When no `values` were provided but a `weight` variable was, only the unweighted frequency was returned. Now weighted and unweighted frequencies are computed.
+* `compute.()`: In a do over loop, vectors of length 1 are now treated as fixed values instead of aborting because of unequal lengths.
+* `transpose_plus()`: The pivoted columns are now put into the user provided order even if a category is missing in the first preserve group. Before, they were ordered by their first appearance.
+* `compute.()`: Notes, warnings and errors from qol functions used inside `compute.()` are now displayed. Before, they were suppressed, so failing calls could look like they ran without an error.
 
 ### Optimization
 
