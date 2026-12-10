@@ -2447,8 +2447,8 @@ any_table <- function(data_frame,
         style_list <- workbook |>
             prepare_styles(list("title" = titles, "footnote" = footnotes), style, by)
 
-        workbook        <- style_list[[1]]
-        style           <- style_list[[2]]
+        workbook <- style_list[[1]]
+        style    <- style_list[[2]]
     }
 
     html_render <- ""

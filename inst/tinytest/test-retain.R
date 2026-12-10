@@ -71,9 +71,9 @@ sort_first_df <- data.frame(
 
 sort_first_df[["first"]] <- sort_first_df |> mark_case(by = c(var1, var2), sort = TRUE)
 
-expect_equal(sort_first_df[["first"]], c(1, 0, 1, 1, 1, 0), info = "Mark first cases with by and sort")
-expect_equal(sort_first_df[["var1"]],  c(1, 1, 1, 2, 2, 2), info = "Mark first cases with by and sort")
-expect_equal(sort_first_df[["var2"]],  c(1, 1, 2, 1, 2, 2), info = "Mark first cases with by and sort")
+expect_equal(sort_first_df[["first"]], c(1, 1, 1, 1, 0, 0), info = "Mark first cases with by and sort")
+expect_equal(sort_first_df[["var1"]],  c(2, 1, 2, 1, 1, 2), info = "Mark first cases with by and sort")
+expect_equal(sort_first_df[["var2"]],  c(1, 1, 2, 2, 1, 2), info = "Mark first cases with by and sort")
 
 
 sort_last_df <- data.frame(
@@ -83,7 +83,7 @@ sort_last_df <- data.frame(
 
 sort_last_df[["last"]] <- sort_last_df |> mark_case(by = c(var1, var2), first = FALSE, sort = TRUE)
 
-expect_equal(sort_last_df[["last"]], c(0, 1, 1, 1, 0, 1), info = "Mark last cases with by and sort")
+expect_equal(sort_last_df[["last"]], c(1, 0, 0, 1, 1, 1), info = "Mark last cases with by and sort")
 
 
 # Retain value without by
@@ -100,18 +100,18 @@ test_df[["retain_value"]] <- test_df |>
 expect_equal(test_df[["retain_value"]], c(1, 1, NA, 2, 2), info = "Retain value with by")
 
 
-# Retain value with by and sort
+# Retain value with by
 sort_value_df <- data.frame(
     var1  = c(2, 1, 2, 1, 1),
     var2  = c(1, 1, 2, 2, 2),
     value = c(10, 20, 30, 40, 50))
 
 sort_value_df[["retain_value"]] <- sort_value_df |>
-    retain_value(values = value, by = c(var1, var2), sort = TRUE)
+    retain_value(values = value, by = c(var1, var2))
 
-expect_equal(sort_value_df[["retain_value"]], c(20, 40, 40, 10, 30), info = "Retain value with by and sort")
-expect_equal(sort_value_df[["var1"]], c(1, 1, 1, 2, 2), info = "Retain value with by and sort")
-expect_equal(sort_value_df[["value"]], c(20, 40, 50, 10, 30), info = "Retain value with by and sort")
+expect_equal(sort_value_df[["retain_value"]], c(10, 20, 30, 40, 40), info = "Retain value with by")
+expect_equal(sort_value_df[["var1"]], c(2, 1, 2, 1, 1), info = "Retain value with by")
+expect_equal(sort_value_df[["value"]], c(10, 20, 30, 40, 50), info = "Retain value with by")
 
 
 # Retain character value

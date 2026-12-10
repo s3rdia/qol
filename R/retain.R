@@ -87,23 +87,32 @@ running_number <- function(data_frame,
     # Retain
     ###########################################################################
 
-    # In case by variables should be sorted
-    if (length(by) > 0 && sort){
-        data_frame <- data_frame |>
-            data.table::setorderv(cols    = by,
-                                  order   = 1,
-                                  na.last = TRUE)
-    }
-
     # In case of a running number inside a by variable group
     if (length(by) >= 1){
-        # Generate a running number where every element of the group has the same
-        # number. Meaning the whole group receives a running number.
-        variable <- data.table::rleidv(data_frame, by)
+        # When sorting, form groups from all equal combinations of the by variables
+        # instead of only consecutive cases. collapse assigns the group ids in sorted
+        # key order, which gives the same numbering as sorting the data frame first.
+        # This way no sorted copy of the data frame has to be created.
+        if (sort){
+            group_id <- collapse::GRP(data_frame, by)[["group.id"]]
 
-        # Generate a running number within the group
-        if (!group_nr){
-            variable <- sequence(tabulate(variable))
+            # Without group_nr compute a running number within the group. With
+            # group_nr every element of the group receives the same group number.
+            if (group_nr){
+                variable <- group_id
+            }
+            else{
+                variable <- data.table::rowid(group_id)
+            }
+        }
+        # Without sorting only consecutive cases form a group
+        else{
+            variable <- data.table::rleidv(data_frame, by)
+
+            # Generate a running number within the group
+            if (!group_nr){
+                variable <- sequence(tabulate(variable))
+            }
         }
     }
     # In case of no by variable
@@ -135,8 +144,8 @@ running_number <- function(data_frame,
 #' my_data[["last"]]  <- my_data |> mark_case(by    = household_id,
 #'                                            first = FALSE)
 #'
-#' # When you activate the "sort" parameter you can provide variable vectors.
-#' # The data frame is then sorted before cases are marked.
+#' # When you activate the "sort" parameter, all provided by variables are used
+#' # to form the group.
 #' my_data[["first_sorted"]] <- my_data |>
 #'     mark_case(by   = c(year, state, household_id),
 #'               sort = TRUE)
@@ -180,13 +189,6 @@ mark_case <- function(data_frame,
     ###########################################################################
     # Retain
     ###########################################################################
-
-    # In case by variables should be sorted before marking the cases
-    if (length(by) > 0 && sort){
-        data_frame <- data_frame |> data.table::setorderv(cols    = by,
-                                                          order   = 1,
-                                                          na.last = TRUE)
-    }
 
     # In case by variables are specified, mark first/last case per group
     if (length(by) >= 1){
@@ -234,10 +236,6 @@ mark_case <- function(data_frame,
 #' @return
 #' [retain_value()]: Returns a vector containing a retained value.
 #'
-#' @param sort [retain_value()]: FALSE by default. If TRUE sorts the data frame by the provided
-#' by variables before retaining the values. In this case multiple by variables can be provided,
-#' which are all used to form the group.
-#'
 #' @examples
 #' # Retain first value without grouping
 #' my_data[["first_weight"]] <- my_data |> retain_value(value = weight)
@@ -247,19 +245,12 @@ mark_case <- function(data_frame,
 #'     retain_value(values = c(weight, income),
 #'                  by     = c(state, household_id))
 #'
-#' # Retain first value inside a group which needs to be sorted beforehand
-#' my_data[["first_sorted"]] <- my_data |>
-#'     retain_value(values = weight,
-#'                  by     = c(state, household_id),
-#'                  sort   = TRUE)
-#'
 #' @rdname retain
 #'
 #' @export
 retain_value <- function(data_frame,
                          values,
-                         by   = NULL,
-                         sort = FALSE){
+                         by   = NULL){
     # Measure the time
     print_start_message(suppress = TRUE)
 
@@ -292,14 +283,6 @@ retain_value <- function(data_frame,
     ###########################################################################
     # Retain
     ###########################################################################
-
-    # In case by variables should be sorted
-    if (length(by) > 0 && sort){
-        data_frame <- data_frame |>
-            data.table::setorderv(cols    = by,
-                                  order   = 1,
-                                  na.last = TRUE)
-    }
 
     # If there are no by variables provided carry a value forward through NA values
     # until a new value is hit, then carry this forward and so on.

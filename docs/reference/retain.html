@@ -86,7 +86,7 @@ all NA values at the desired position.</p>
 <span></span>
 <span><span class="fu">mark_case</span><span class="op">(</span><span class="va">data_frame</span>, by <span class="op">=</span> <span class="cn">NULL</span>, first <span class="op">=</span> <span class="cn">TRUE</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">retain_value</span><span class="op">(</span><span class="va">data_frame</span>, <span class="va">values</span>, by <span class="op">=</span> <span class="cn">NULL</span>, sort <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu">retain_value</span><span class="op">(</span><span class="va">data_frame</span>, <span class="va">values</span>, by <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">retain_stat</span><span class="op">(</span><span class="va">data_frame</span>, <span class="va">values</span>, by <span class="op">=</span> <span class="cn">NULL</span>, statistics <span class="op">=</span> <span class="st">"sum"</span><span class="op">)</span></span>
 <span></span>
@@ -106,9 +106,9 @@ all NA values at the desired position.</p>
 
 
 <dt id="arg-sort">sort<a class="anchor" aria-label="anchor" href="#arg-sort"></a></dt>
-<dd><p><code>retain_value()</code>: FALSE by default. If TRUE sorts the data frame by the provided
-by variables before retaining the values. In this case multiple by variables can be provided,
-which are all used to form the group.</p></dd>
+<dd><p><code>mark_case()</code>: FALSE by default. If TRUE sorts the data frame by the provided by variables
+before marking the cases. In this case multiple by variables can be provided, which
+are all used to form the group.</p></dd>
 
 
 <dt id="arg-first">first<a class="anchor" aria-label="anchor" href="#arg-first"></a></dt>
@@ -208,8 +208,8 @@ a value from the first person in a household to all other persons of the same ho
 <span><span class="va">my_data</span><span class="op">[[</span><span class="st">"last"</span><span class="op">]</span><span class="op">]</span>  <span class="op">&lt;-</span> <span class="va">my_data</span> <span class="op">|&gt;</span> <span class="fu">mark_case</span><span class="op">(</span>by    <span class="op">=</span> <span class="va">household_id</span>,</span>
 <span>                                           first <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># When you activate the "sort" parameter you can provide variable vectors.</span></span>
-<span><span class="co"># The data frame is then sorted before cases are marked.</span></span>
+<span><span class="co"># When you activate the "sort" parameter, all provided by variables are used</span></span>
+<span><span class="co"># to form the group.</span></span>
 <span><span class="va">my_data</span><span class="op">[[</span><span class="st">"first_sorted"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">my_data</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">mark_case</span><span class="op">(</span>by   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">state</span>, <span class="va">household_id</span><span class="op">)</span>,</span>
 <span>              sort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -221,12 +221,6 @@ a value from the first person in a household to all other persons of the same ho
 <span><span class="va">my_data</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"household_weight"</span>, <span class="st">"household_icome"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">my_data</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">retain_value</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">weight</span>, <span class="va">income</span><span class="op">)</span>,</span>
 <span>                 by     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">state</span>, <span class="va">household_id</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Retain first value inside a group which needs to be sorted beforehand</span></span>
-<span><span class="va">my_data</span><span class="op">[[</span><span class="st">"first_sorted"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">my_data</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">retain_value</span><span class="op">(</span>values <span class="op">=</span> <span class="va">weight</span>,</span>
-<span>                 by     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">state</span>, <span class="va">household_id</span><span class="op">)</span>,</span>
-<span>                 sort   <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Retain sum without grouping</span></span>
 <span><span class="va">my_data</span><span class="op">[[</span><span class="st">"total_sum"</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">my_data</span> <span class="op">|&gt;</span> <span class="fu">retain_stat</span><span class="op">(</span>values <span class="op">=</span> <span class="va">weight</span><span class="op">)</span></span>

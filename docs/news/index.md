@@ -79,11 +79,8 @@
   e.g. colon ranges (`age:education`) and hyphen pattern ranges
   (`age1-age3`). (06.12.2026)
 - [`mark_case()`](https://s3rdia.github.io/qol/reference/retain.md): New
-  `sort` parameter sorts the data frame by the provided by variables
-  before marking the first or last case within a group. (06.12.2026)
-- [`retain_value()`](https://s3rdia.github.io/qol/reference/retain.md):
-  New `sort` parameter sorts the data frame by the provided by variables
-  before retaining the values. (07.12.2026)
+  `sort` parameter uses all provided `by` variables to form the group
+  instead of only the last one. (06.12.2026)
 
 #### Changed functionality
 
@@ -92,6 +89,13 @@
 - [`discrete_format()`](https://s3rdia.github.io/qol/reference/formats.md):
   The keyword `other` is now called `.other` and is resolved when the
   format is applied. (02.12.2026)
+- [`running_number()`](https://s3rdia.github.io/qol/reference/retain.md),
+  [`mark_case()`](https://s3rdia.github.io/qol/reference/retain.md),
+  [`retain_value()`](https://s3rdia.github.io/qol/reference/retain.md):
+  These functions no longer reorder the provided data frame.
+  [`running_number()`](https://s3rdia.github.io/qol/reference/retain.md)
+  and [`mark_case()`](https://s3rdia.github.io/qol/reference/retain.md)
+  generate the groups without creating a sorted copy. (10.12.2026)
 
 #### Fixed
 
@@ -238,6 +242,16 @@
 - [`concat()`](https://s3rdia.github.io/qol/reference/concat.md): Now
   using a lookup table to determine the paddings instead of building
   them per observation. (13.11.2026)
+- [`running_number()`](https://s3rdia.github.io/qol/reference/retain.md),
+  [`mark_case()`](https://s3rdia.github.io/qol/reference/retain.md),
+  [`retain_value()`](https://s3rdia.github.io/qol/reference/retain.md):
+  Groups are now computed directly with
+  [`collapse::GRP()`](https://fastverse.org/collapse/reference/GRP.html)
+  group ids and
+  [`data.table::rowid()`](https://rdrr.io/pkg/data.table/man/rowid.html)
+  instead of sorting a copy of the data frame. This removes the
+  sorted-copy allocation and speeds up the `sort = TRUE` paths
+  substantially. (10.12.2026)
 
 #### Additionally
 

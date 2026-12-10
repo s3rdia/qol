@@ -19,13 +19,13 @@ Last CRAN release was on 25.10.2026.
 * `excel_output_style()`: New parameter `heatmap_region` controls whether the `any_table()` heatmap is scaled across the whole table, per statistic block, per column, per row or per block of the first row variable.
 * `ifelse_multi()`: The assignments can now also be calculations and not just plain values or variables.
 * `load_file()`, `save_file()`: The `keep` and `keep_list` parameters now support the same range writing styles as `keep()` and `dropp()`, e.g. colon ranges (`age:education`) and hyphen pattern ranges (`age1-age3`).
-* `mark_case()`: New `sort` parameter sorts the data frame by the provided by variables before marking the first or last case within a group.
-* `retain_value()`: New `sort` parameter sorts the data frame by the provided by variables before retaining the values.
+* `mark_case()`: New `sort` parameter uses all provided `by` variables to form the group instead of only the last one.
 
 ### Changed functionality
 
 * `excel_output_style()`: Reduced all font sizes which were 10 to 9 to.
 * `discrete_format()`: The keyword `other` is now called `.other` and is resolved when the format is applied.
+* `running_number()`, `mark_case()`, `retain_value()`: These functions no longer reorder the provided data frame. `running_number()` and `mark_case()` generate the groups without creating a sorted copy.
 
 ### Fixed
 
@@ -64,6 +64,7 @@ Last CRAN release was on 25.10.2026.
 
 * `remove_blanks()`: Blank removal is now only performed on the unique values which are matched back afterwards.
 * `concat()`: Now using a lookup table to determine the paddings instead of building them per observation.
+* `running_number()`, `mark_case()`, `retain_value()`: Groups are now computed directly with `collapse::GRP()` group ids and `data.table::rowid()` instead of sorting a copy of the data frame. This removes the sorted-copy allocation and speeds up the `sort = TRUE` paths substantially.
 
 ### Additionally
 
