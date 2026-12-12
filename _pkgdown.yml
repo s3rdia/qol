@@ -189,6 +189,11 @@ reference:
   - run_folder
   - run_project
   - run_project_parallel
+- title: The Jack Of All tRades
+  contents:
+  - complete_task
+  - show_progress
+  - reset_progress
 - title: Other
   contents:
   - build_master

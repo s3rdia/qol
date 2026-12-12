@@ -795,6 +795,13 @@ can be found on GitHub.
   [`run_project_parallel()`](https://s3rdia.github.io/qol/reference/run_scripts.md)
   : Run 'R' Scripts Via File Dialog
 
+## The Jack Of All tRades
+
+- [`reset_progress()`](https://s3rdia.github.io/qol/reference/TJOAT.md)
+  [`complete_task()`](https://s3rdia.github.io/qol/reference/TJOAT.md)
+  [`show_progress()`](https://s3rdia.github.io/qol/reference/TJOAT.md) :
+  The Jack Of All tRades Progression
+
 ## Other
 
 - [`build_master()`](https://s3rdia.github.io/qol/reference/build_master.md)
