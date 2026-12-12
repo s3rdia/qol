@@ -359,7 +359,7 @@ summarise_plus <- function(data_frame,
     # had one variable per statistic and no vectors.
     else if (!is.null(names(temp_statistics)) && all(nzchar(names(temp_statistics)))){
         statistics <- tolower(names(temp_statistics))
-        values     <- temp_statistics
+        values     <- collapse::funique(temp_statistics)
         vars_per_stat_list <- as.list(temp_statistics)
     }
     # Prepare statistics vector as normal

@@ -2684,8 +2684,12 @@ create_table_of_contents <- function(wb,
     wb$set_selected(sheet = toc_sheet_name)
     wb$set_order(c(toc_sheet_name, sheet_names))
 
-    # Set the table of contents sheet as the active sheet
-    wb$set_active_sheet(sheet = toc_sheet_name)
+    # Set the table of contents sheet as the active sheet. The active tab is a
+    # zero-based index into the displayed sheet order. Since the table of contents
+    # was moved to the front, it is at the first position (0). Using
+    # set_active_sheet() here would use the physical sheet index instead, which
+    # after reordering points to the last sheet and makes it the visible one.
+    wb$set_bookview(active_tab = 0)
 
     # Color the sheets according to subheader colors
     if (colored_tabs && length(subheader_colors) > 0){

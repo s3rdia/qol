@@ -81,6 +81,12 @@
 - [`mark_case()`](https://s3rdia.github.io/qol/reference/retain.md): New
   `sort` parameter uses all provided `by` variables to form the group
   instead of only the last one. (06.12.2026)
+- [`any_table()`](https://s3rdia.github.io/qol/reference/any_table.md):
+  The variable names created via the `compute` parameter can now be used
+  as statistic names in the `statistics` parameter, so the computed
+  variables can be sorted in a specific order,
+  e.g. `statistics = c("myvar_max", "sum", "another_var_pct", "freq")`.
+  (12.12.2026)
 
 #### Changed functionality
 
@@ -96,6 +102,9 @@
   [`running_number()`](https://s3rdia.github.io/qol/reference/retain.md)
   and [`mark_case()`](https://s3rdia.github.io/qol/reference/retain.md)
   generate the groups without creating a sorted copy. (10.12.2026)
+- [`multi_join()`](https://s3rdia.github.io/qol/reference/multi_join.md):
+  NA values in join key variables are now sorted to the end.
+  (12.12.2026)
 
 #### Fixed
 
@@ -233,6 +242,18 @@
   [`compute.()`](https://s3rdia.github.io/qol/reference/compute..md) are
   now displayed. Before, they were suppressed, so failing calls could
   look like they ran without an error. (09.12.2026)
+- [`summarise_plus()`](https://s3rdia.github.io/qol/reference/summarise_plus.md),
+  [`any_table()`](https://s3rdia.github.io/qol/reference/any_table.md),
+  [`transpose_plus()`](https://s3rdia.github.io/qol/reference/transpose_plus.md):
+  Variables provided more than once in a `statistics` list are now
+  deduplicated beforehand, so they no longer trigger a “variables are
+  provided more than once” warning. (12.12.2026)
+- [`any_table()`](https://s3rdia.github.io/qol/reference/any_table.md):
+  Variables with underscores in their names passed into a `statistics`
+  list are no longer silently dropped. (12.12.2026)
+- [`combine_into_workbook()`](https://s3rdia.github.io/qol/reference/combine_into_workbook.md):
+  Table of contents sheet wasn’t selected in older versions of
+  `openxlsx2`. This is fixed now. (12.12.2026)
 
 #### Optimization
 
@@ -266,6 +287,9 @@
   previous conditions”. (06.12.2026)
 - `README`, `DESCRIPTION`: Removed `DeepWiki` link because it caused
   false positives in CRAN checks lately. (06.12.2026)
+- [`combine_into_workbook()`](https://s3rdia.github.io/qol/reference/combine_into_workbook.md):
+  The error message for an unknown object now names the corresponding
+  object. (12.12.2026)
 
 ## qol 1.3.6
 

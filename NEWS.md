@@ -19,12 +19,14 @@
 * `ifelse_multi()`: The assignments can now also be calculations and not just plain values or variables. (06.12.2026)
 * `load_file()`, `save_file()`: The `keep` and `keep_list` parameters now support the same range writing styles as `keep()` and `dropp()`, e.g. colon ranges (`age:education`) and hyphen pattern ranges (`age1-age3`). (06.12.2026)
 * `mark_case()`: New `sort` parameter uses all provided `by` variables to form the group instead of only the last one. (06.12.2026)
+* `any_table()`: The variable names created via the `compute` parameter can now be used as statistic names in the `statistics` parameter, so the computed variables can be sorted in a specific order, e.g. `statistics = c("myvar_max", "sum", "another_var_pct", "freq")`. (12.12.2026)
 
 ### Changed functionality
 
 * `excel_output_style()`: Reduced all font sizes which were 10 to 9 to. (04.11.2026)
 * `discrete_format()`: The keyword `other` is now called `.other` and is resolved when the format is applied. (02.12.2026)
 * `running_number()`, `mark_case()`, `retain_value()`: These functions no longer reorder the provided data frame. `running_number()` and `mark_case()` generate the groups without creating a sorted copy. (10.12.2026)
+* `multi_join()`: NA values in join key variables are now sorted to the end. (12.12.2026)
 
 ### Fixed
 
@@ -58,6 +60,9 @@
 * `compute.()`: In a do over loop, vectors of length 1 are now treated as fixed values instead of aborting because of unequal lengths. (09.12.2026)
 * `transpose_plus()`: The pivoted columns are now put into the user provided order even if a category is missing in the first preserve group. Before, they were ordered by their first appearance. (09.12.2026)
 * `compute.()`: Notes, warnings and errors from qol functions used inside `compute.()` are now displayed. Before, they were suppressed, so failing calls could look like they ran without an error. (09.12.2026)
+* `summarise_plus()`, `any_table()`, `transpose_plus()`: Variables provided more than once in a `statistics` list are now deduplicated beforehand, so they no longer trigger a "variables are provided more than once" warning. (12.12.2026)
+* `any_table()`: Variables with underscores in their names passed into a `statistics` list are no longer silently dropped. (12.12.2026)
+* `combine_into_workbook()`: Table of contents sheet wasn't selected in older versions of `openxlsx2`. This is fixed now. (12.12.2026)
 
 ### Optimization
 
@@ -71,6 +76,7 @@
 * `create_table_of_contents()`: Now sets the table of contents sheet to active, so the intended view is also achieved with openxlsx2 as of v1.31. (07.11.2026)
 * `else.()`: The condition label printed for an assignment now reads "Not handled by previous conditions". (06.12.2026)
 * `README`, `DESCRIPTION`: Removed `DeepWiki` link because it caused false positives in CRAN checks lately. (06.12.2026)
+* `combine_into_workbook()`: The error message for an unknown object now names the corresponding object. (12.12.2026)
 
 # qol 1.3.6
 

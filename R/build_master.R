@@ -421,6 +421,8 @@ get_all_scripts <- function(dir){
 build_rebuilt_section <- function(path,
                                   master_name,
                                   call_text){
+    path <- gsub("\\\\", "/", path)
+
     c("################################################################################",
       "# Rebuilt Master",
       "################################################################################",

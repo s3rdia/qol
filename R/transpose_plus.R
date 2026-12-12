@@ -493,7 +493,7 @@ transpose_plus <- function(data_frame,
     # had one variable per statistic and no vectors.
     else if (!is.null(names(temp_statistics)) && all(nzchar(names(temp_statistics)))){
         statistics <- tolower(names(temp_statistics))
-        values     <- unname(temp_statistics)
+        values     <- collapse::funique(unname(temp_statistics))
         vars_per_stat_list <- as.list(temp_statistics)
     }
     # Prepare statistics vector as normal
@@ -520,7 +520,7 @@ transpose_plus <- function(data_frame,
         # can be taken from that list. This makes it possible to just provide the
         # statistics list and to skip the values parameter entirely.
         if (is.null(values) && !is.null(vars_per_stat_list)){
-            values <- unname(unlist(vars_per_stat_list, use.names = FALSE))
+            values <- collapse::funique(unname(unlist(vars_per_stat_list, use.names = FALSE)))
         }
 
         # Enable the use of macro variables

@@ -312,7 +312,8 @@ multi_join <- function(data_frames,
         # Sort the data frame by its "on" variables make the duplicated value
         # combination check and the join itself as fast as possible. Sorting costs
         # nothing here compared to the work that has to be done on unsorted data.
-        data.table::setorderv(data_frames[[i]], variables_to_check)
+        # NAs are sorted last so NA join keys don't end up in front of the result.
+        data.table::setorderv(data_frames[[i]], variables_to_check, na.last = TRUE)
 
         # Skip first data frame. This is the only one that is allowed to have duplicate combinations.
         if (i == 1){
