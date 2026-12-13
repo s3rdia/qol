@@ -2,6 +2,8 @@
 
 ## qol 1.3.7
 
+CRAN release: 2026-12-12
+
 #### New functionality
 
 - [`combine_into_workbook()`](https://s3rdia.github.io/qol/reference/combine_into_workbook.md),

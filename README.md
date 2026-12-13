@@ -6,6 +6,7 @@
 <!-- badges: start -->
 
 [![SAS](https://img.shields.io/badge/SAS-R-orange.svg)](https://github.com/s3rdia/qol)
+[![Der TausendsassR](https://img.shields.io/badge/Der-TausendsassR-purple.svg)](https://s3rdia.github.io/Der-TausendsassR/)
 [![CRAN Version](https://www.r-pkg.org/badges/version/qol?color=green)](https://cran.r-project.org/package=qol)
 [![r-universe](https://s3rdia.r-universe.dev/badges/qol)](https://s3rdia.r-universe.dev/qol)
 [![DEVELOPMENT Version](https://img.shields.io/badge/GitHub-1.3.7-blue.svg)](https://github.com/s3rdia/qol)
