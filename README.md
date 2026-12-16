@@ -37,6 +37,20 @@ pak::pak("s3rdia/qol")
 install.packages("qol", repos = c("https://s3rdia.r-universe.dev", "https://cloud.r-project.org"))
 ```
 
+## The Jack Of All tRades <img src='man/figures/jester.png' width="200px" align="right" alt='Jester'/>
+
+HEY, YOU! Wanna learn all about this package? If you like, [I can be
+your teacher](https://s3rdia.github.io/Der-TausendsassR/). I show you
+everything this package has under the hood. You learn about how to build
+structured, readable programs, all kinds of data wrangling stuff,
+importing and exporting data, aggregation, transposition, tabulation,
+graphics, automation and some other things.
+
+Well and I am also here for the fun part. Learning shouldn’t be dry and
+tyresome, so let me take you into a world that you have never
+experienced before. We will start with a smile and end with a laugh and
+right in the middle we will learn a lot. So check me out – so to say.
+
 ## Format Containers
 
 Create a format container independent from any data frame. Define which

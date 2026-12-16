@@ -29,6 +29,7 @@ utils::globalVariables(c("qol_ID", "qol_from", "qol_to", "from", "to", "delta",
                                "and produce bigger and more complex outputs in less time with less code.",
                                "",
                                "> Use [#32CD32 ?qol] to get an overview.",
+                               "> Der TausendsassR:           [#911565 qol_tjoat(TRUE)].",
                                "> To view the changelog type: [#32CD32 qol_news()]",
                                "> Chat with the repository:   [#32CD32 qol_chat()]"))
     print_headline("[#63C2C9 [b]Current version:[/b]] [b][version][/b]", version = current_version)

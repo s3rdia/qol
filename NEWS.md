@@ -1,4 +1,20 @@
+# qol 1.3.8 - DEVELOPMENT
+
+### New functions
+
+* `qol_tjoat()`: Opens browser and goes to the Github learning material page. (16.12.2026)
+
+### New functionality
+
+* `summarise_plus()`: Now accepts variable vectors for `class` and `values` parameters. (16.12.2026)
+
+### Additionally
+
+* Added link to `The Jack Of All tRades` to the starting message and also to the README. (16.12.2026)
+
 # qol 1.3.7
+
+CRAN release on 12.12.2026
 
 ### New functionality
 
@@ -80,6 +96,8 @@
 
 # qol 1.3.6
 
+CRAN release on 25.10.2026
+
 ### New functionality
 
 * `macro()`: If a non character variable is passed it is now converted to character instead of aborting and throwing an error. (21.09.2026)
@@ -150,6 +168,8 @@
 
 # qol 1.3.5
 
+CRAN release on 20.09.2026
+
 ### New functionality
 
 * `dummy_data()`: Can now generate a dummy data frame in wide format using the new `wide` parameter. (28.08.2026)
@@ -214,6 +234,8 @@
 * `multi_join()`: Now displays duplicated variable combinations in the error message. (20.09.2026)
 
 # qol 1.3.4
+
+CRAN release on 21.08.2026
 
 ### New functions
 

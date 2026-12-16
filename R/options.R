@@ -1048,3 +1048,27 @@ qol_news <- function(){
 qol_chat <- function(){
     utils::browseURL("https://deepwiki.com/s3rdia/qol")
 }
+
+
+
+#' Go To Learning Material Page
+#'
+#' @description
+#' Opens browser and goes to the Github learning material page.
+#'
+#' @param german FALSE by default. If TRUE, leads to the german version of the
+#' learning material, otherwise to the english version.
+#'
+#' @return
+#' URL.
+#'
+#' @export
+qol_tjoat <- function(german = FALSE){
+    if (german){
+        utils::browseURL("https://s3rdia.github.io/Der-TausendsassR")
+    }
+    # English version is in the making
+    else{
+        utils::browseURL("https://s3rdia.github.io/Der-TausendsassR")
+    }
+}

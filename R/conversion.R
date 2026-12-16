@@ -308,6 +308,54 @@ evaluate_call_to_char <- function(expression, envir = NULL, snapshot = NULL){
 }
 
 
+#' Resolve A Plain Character Name Vector
+#'
+#' @description
+#' Looks up a symbol in the calling stack (and global environment as fallback)
+#' and returns its value only when it is a literal character vector that is not
+#' a data frame column. This allows passing vectors of variable names, e.g.
+#' vars <- c("age", "sex"); summarise_plus(class = c(state, vars)).
+#'
+#' @param symbol_name The symbol name to look up.
+#' @param snapshot Optional snapshot of the calling stack created with
+#' build_resolution_cache.
+#'
+#' @return
+#' Returns the character vector contents, or NULL if no suitable binding exists.
+#'
+#' @noRd
+resolve_name_vector <- function(symbol_name, snapshot = NULL){
+    if (is.null(snapshot)){
+        snapshot <- build_resolution_cache()
+    }
+
+    is_valid_char <- function(x){
+        is.character(x) && !symbol_is_data_frame_column(symbol_name, x)
+    }
+
+    # Search snapshot frames from innermost to outermost (skip namespaces/data frames).
+    for (fr in rev(snapshot[["frames"]])){
+        if (is.null(fr) || isTRUE(fr[["ns"]]) || inherits(fr[["env"]], "data.frame")){
+            next
+        }
+
+        binding <- tryCatch(get_binding_expression(symbol_name, fr[["env"]]), error = function(e) NULL)
+        if (is_valid_char(binding)){
+            return(binding)
+        }
+    }
+
+    # Fallback to the global environment.
+    global_value <- tryCatch(get0(symbol_name, envir = globalenv(), inherits = FALSE),
+                             error = function(e) NULL)
+    if (is_valid_char(global_value)){
+        return(global_value)
+    }
+
+    NULL
+}
+
+
 #' Resolve The Elements Of A c()/list() Call To Character
 #'
 #' @description
@@ -339,7 +387,22 @@ origin_call_to_char <- function(argument, envir = NULL, snapshot = NULL){
     # Single symbol: Resolve to the variable name for data frame columns or to
     # the contents for character vectors stored in the calling stack.
     if (is.symbol(argument)){
-        return(get_origin_symbol(argument))
+        resolved <- get_origin_symbol(argument)
+        sym_name <- as.character(argument)
+
+        # Already resolved to something other than the bare symbol name.
+        if (!identical(resolved, sym_name)){
+            return(resolved)
+        }
+
+        # It may still be a plain character vector variable holding column names
+        # (e.g. vars <- c("age", "sex")). Expand only literal character bindings.
+        name_vector <- resolve_name_vector(sym_name, snapshot = snapshot)
+        if (!is.null(name_vector)){
+            return(name_vector)
+        }
+
+        return(resolved)
     }
 
     # Nested c()/list(): Resolve every element recursively
@@ -410,15 +473,28 @@ args_to_char_with_params_rec <- function(argument, snapshot){
             return(value)
         }
 
-        return(as.character(argument))
+        sym_name <- as.character(argument)
+
+        # Resolve plain character variables holding column names (e.g. vars <- c("age","sex")).
+        name_vector <- resolve_name_vector(sym_name, snapshot = snapshot)
+        if (!is.null(name_vector)){
+            return(name_vector)
+        }
+
+        return(sym_name)
     }
 
     # Vector/List: Convert all elements to character with parameter resolution.
-    # vapply replicates the exact behaviour of args_to_char: names are
-    # preserved and a nested element which resolves to more than one value
-    # results in an error.
-    if (is.call(argument) && (identical(argument[[1]], quote(c)) ||
-                              identical(argument[[1]], quote(list)))){
+    # For c(), elements may expand to multiple names (e.g. a variable holding
+    # column names), so flatten. For list(), keep strict length-1 behavior to
+    # preserve the existing "structured spec" fallback signal.
+    if (is.call(argument) && identical(argument[[1]], quote(c))){
+        resolved_items <- lapply(argument[-1], args_to_char_with_params_rec,
+                                 snapshot = snapshot)
+        return(unlist(resolved_items, use.names = FALSE))
+    }
+
+    if (is.call(argument) && identical(argument[[1]], quote(list))){
         return(vapply(argument[-1], args_to_char_with_params_rec,
                       character(1), snapshot = snapshot))
     }

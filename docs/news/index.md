@@ -1,8 +1,29 @@
 # Changelog
 
+## qol 1.3.8 - DEVELOPMENT
+
+#### New functions
+
+- [`qol_tjoat()`](https://s3rdia.github.io/qol/reference/qol_tjoat.md):
+  Opens browser and goes to the Github learning material page.
+  (16.12.2026)
+
+#### New functionality
+
+- [`summarise_plus()`](https://s3rdia.github.io/qol/reference/summarise_plus.md):
+  Now accepts variable vectors for `class` and `values` parameters.
+  (16.12.2026)
+
+#### Additionally
+
+- Added link to `The Jack Of All tRades` to the starting message and
+  also to the README. (16.12.2026)
+
 ## qol 1.3.7
 
 CRAN release: 2026-12-12
+
+CRAN release on 12.12.2026
 
 #### New functionality
 
@@ -297,6 +318,8 @@ CRAN release: 2026-12-12
 
 CRAN release: 2026-10-25
 
+CRAN release on 25.10.2026
+
 #### New functionality
 
 - [`macro()`](https://s3rdia.github.io/qol/reference/macro.md): If a non
@@ -556,6 +579,8 @@ CRAN release: 2026-10-25
 
 CRAN release: 2026-09-20
 
+CRAN release on 20.09.2026
+
 #### New functionality
 
 - [`dummy_data()`](https://s3rdia.github.io/qol/reference/dummy_data.md):
@@ -775,6 +800,8 @@ CRAN release: 2026-09-20
 ## qol 1.3.4
 
 CRAN release: 2026-08-21
+
+CRAN release on 21.08.2026
 
 #### New functions
 

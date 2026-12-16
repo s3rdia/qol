@@ -298,3 +298,5 @@
   Go To GitHub NEWS Page
 - [`qol_chat()`](https://s3rdia.github.io/qol/reference/qol_chat.md) :
   Go To GitHub NEWS Page
+- [`qol_tjoat()`](https://s3rdia.github.io/qol/reference/qol_tjoat.md) :
+  Go To Learning Material Page

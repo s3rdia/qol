@@ -1152,4 +1152,37 @@ sum_literal <- dummy_df |>
 expect_equal(sum_macro, sum_literal, info = "Macro variables are resolved in class and values")
 
 
+# Character vectors of variable names can be passed to class and values
+class_vars <- c("age", "education")
+value_vars <- c("income", "probability")
+
+sum_vec <- dummy_df |>
+    summarise_plus(class      = c(sex, class_vars),
+                   values     = value_vars,
+                   statistics = c("sum", "mean"),
+                   notes      = FALSE)
+
+sum_literal_vec <- dummy_df |>
+    summarise_plus(class      = c(sex, age, education),
+                   values     = c(income, probability),
+                   statistics = c("sum", "mean"),
+                   notes      = FALSE)
+
+expect_equal(sum_vec, sum_literal_vec, info = "Character vectors of variable names can be passed to class and values")
+
+sum_vec_bare <- dummy_df |>
+    summarise_plus(class      = class_vars,
+                   values     = "income",
+                   statistics = "sum",
+                   notes      = FALSE)
+
+sum_literal_bare <- dummy_df |>
+    summarise_plus(class      = c(age, education),
+                   values     = "income",
+                   statistics = "sum",
+                   notes      = FALSE)
+
+expect_equal(sum_vec_bare, sum_literal_bare, info = "Character vectors of variable names can be passed to class and values")
+
+
 set_no_print()
