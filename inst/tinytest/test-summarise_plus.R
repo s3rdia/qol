@@ -630,6 +630,20 @@ expect_true(!all(c("income_pct_group", "expenses_pct_group", "weight_sum") %in% 
             info = "Summarise is able to output specific statistics per variable")
 
 
+# Explicit values are not renamed by the names of a statistics list
+result_df <- dummy_df |>
+    summarise_plus(class      = sex,
+                   values     = c(income, expenses),
+                   statistics = list("sum"  = income,
+                                     "freq" = expenses),
+                   notes      = FALSE)
+
+expect_true(all(c("income_sum", "expenses_freq") %in% names(result_df)),
+            info = "Explicit values are not renamed by statistics list names")
+expect_true(!all(c("sum_sum", "freq_freq") %in% names(result_df)),
+            info = "Explicit values are not renamed by statistics list names")
+
+
 # Macro variables are resolved in the statistics list variable names
 stat_var <- "income"
 
@@ -732,7 +746,7 @@ income. <- interval_format(
     "2000 and more"      = 2000:100000)
 
 format_df <- dummy_df |>
-    summarise_plus(class      = c(income),
+    summarise_plus(class      = income,
                    values     = weight,
                    statistics = "sum",
                    formats    = list(income = income.),
@@ -756,7 +770,7 @@ income. <- interval_format(
     "2000 and more"      = 2000:100000)
 
 format_df <- dummy_df |>
-    summarise_plus(class      = c(income),
+    summarise_plus(class      = income,
                    values     = weight,
                    statistics = "sum",
                    formats    = list(income = income.),
@@ -1099,7 +1113,7 @@ expect_equal(collapse::fncol(result_df), 5, info = "'Invalid statistic will be o
 
 # summarise_plus throws a warning, if invalid format is used
 result_list <- dummy_df |>
-    summarise_plus(class   = "sex",
+    summarise_plus(class   = sex,
                    formats = list(sex = test))
 
 expect_warning(print_stack_as_messages("WARNING"), "Format for variable 'sex' does not exist and can't be applied.",
@@ -1108,14 +1122,14 @@ expect_warning(print_stack_as_messages("WARNING"), "Format for variable 'sex' do
 
 # summarise_plus throws a warning with values stored as character
 result_list <- dummy_df |>
-    summarise_plus(class  = "sex",
+    summarise_plus(class  = sex,
                    values = education)
 
 expect_warning(print_stack_as_messages("WARNING"), "The following <values> are stored as character variables in the data frame",
                info = "summarise_plus throws a warning with values stored as character")
 
 result_list <- dummy_df |>
-    summarise_plus(class  = "sex",
+    summarise_plus(class  = sex,
                    values = c(education, income_class))
 
 expect_warning(print_stack_as_messages("WARNING"), "The following <values> are stored as character variables in the data frame",
@@ -1172,17 +1186,81 @@ expect_equal(sum_vec, sum_literal_vec, info = "Character vectors of variable nam
 
 sum_vec_bare <- dummy_df |>
     summarise_plus(class      = class_vars,
-                   values     = "income",
+                   values     = income,
                    statistics = "sum",
                    notes      = FALSE)
 
 sum_literal_bare <- dummy_df |>
     summarise_plus(class      = c(age, education),
-                   values     = "income",
+                   values     = income,
                    statistics = "sum",
                    notes      = FALSE)
 
 expect_equal(sum_vec_bare, sum_literal_bare, info = "Character vectors of variable names can be passed to class and values")
+
+
+# Mean shortcut produces the same result as the long route
+mean_short <- dummy_df |>
+    summarise_plus(class = sex, values = income, statistics = "mean", notes = FALSE)
+
+mean_long <- dummy_df |>
+    summarise_plus(class = sex, values = income, statistics = c("mean", "median"), notes = FALSE) |>
+	dropp(income_median)
+
+expect_equal(mean_short, mean_long, info = "Mean shortcut produces the same result as the long route")
+
+mean_short_w <- dummy_df |>
+    summarise_plus(class = sex, values = income, statistics = "mean",
+                   weight = "weight", notes = FALSE)
+
+mean_long_w <- dummy_df |>
+    summarise_plus(class = sex, values = income, statistics = c("mean", "median"),
+                   weight = "weight", notes = FALSE) |>
+	dropp(income_median)
+
+expect_equal(mean_short_w, mean_long_w, info = "Weighted mean shortcut produces the same result as the long route")
+
+
+# Min and max shortcut produces the same result as the long route
+min_max_short <- dummy_df |>
+    summarise_plus(class = sex, values = income, statistics = c("min", "max"), notes = FALSE)
+
+min_max_long <- dummy_df |>
+    summarise_plus(class = sex, values = income, statistics = c("min", "max", "median"), notes = FALSE) |>
+	dropp(income_median)
+
+expect_equal(min_max_short, min_max_long, info = "Min and max shortcut produces the same result as the long route")
+
+all_short_w <- dummy_df |>
+    summarise_plus(class = sex, values = income, statistics = c("mean", "min", "max"),
+                   weight = "weight", notes = FALSE)
+
+all_long_w <- dummy_df |>
+    summarise_plus(class = sex, values = income, statistics = c("mean", "min", "max", "median"),
+                   weight = "weight", notes = FALSE) |>
+	dropp(income_median)
+
+expect_equal(all_short_w, all_long_w, info = "Weighted min and max shortcut produces the same result as the long route")
+
+
+# Percentages keep the sum columns alive in the shortcut route
+pct_short <- dummy_df |>
+    summarise_plus(class      = sex,
+                   statistics = list("sum"       = c(weight, income),
+                                     "mean"      = expenses,
+                                     "pct_group" = balance),
+                   na.rm      = TRUE)
+
+pct_long <- dummy_df |>
+    summarise_plus(class      = sex,
+                   statistics = list("sum"       = c(weight, income),
+                                     "mean"      = expenses,
+                                     "median"    = expenses,
+                                     "pct_group" = balance),
+                   na.rm      = TRUE) |>
+	dropp(expenses_median)
+
+expect_equal(pct_short, pct_long, info = "Percentages keep the sum columns alive in the shortcut route")
 
 
 set_no_print()

@@ -272,6 +272,31 @@ all_df <- load_file_multi(c(fst_file, rds_file),
 expect_equal(names(all_df[[1]]), c("var1", "var2"), info = "Loading multiple files and rename variables")
 expect_equal(names(all_df[[2]]), c("var3", "var4"), info = "Loading multiple files and rename variables")
 
+
+# Loading multiple files in reverse order
+fst_file <- system.file("extdata", "qol_example_data_fst.fst", package = "qol")
+rds_file <- system.file("extdata", "qol_example_data_rds.rds", package = "qol")
+
+all_df     <- load_file_multi(c(fst_file, rds_file), stack_files = FALSE)
+reverse_df <- load_file_multi(c(fst_file, rds_file), stack_files = FALSE, reverse = TRUE)
+
+expect_equal(names(all_df), c(basename(fst_file), basename(rds_file)), info = "Loading multiple files in reverse order")
+expect_equal(names(reverse_df), c(basename(rds_file), basename(fst_file)), info = "Loading multiple files in reverse order")
+expect_equal(all_df[[1]], reverse_df[[2]], info = "Loading multiple files in reverse order")
+expect_equal(all_df[[2]], reverse_df[[1]], info = "Loading multiple files in reverse order")
+
+
+# Loading multiple files in reverse order assigns the keep list to the right files
+reverse_keep <- load_file_multi(c(fst_file, rds_file),
+                                keep_list   = list(c("sex", "age"), c("income", "state")),
+                                stack_files = FALSE,
+                                reverse     = TRUE)
+
+expect_equal(names(reverse_keep[[1]]), c("income", "state"),
+             info = "Loading multiple files in reverse order assigns the keep list to the right files")
+expect_equal(names(reverse_keep[[2]]), c("sex", "age"),
+             info = "Loading multiple files in reverse order assigns the keep list to the right files")
+
 ###############################################################################
 # Saving
 ###############################################################################

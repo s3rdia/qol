@@ -96,6 +96,18 @@ expect_equal(collapse::funique(do_over_df[["NEW_VAR3"]]), 30,
              info = "Compute as do over loop treats vectors of length 1 as fixed values")
 
 
+# Unresolvable character entries in a do over vector are treated as plain text
+targets <- c("LABEL1", "LABEL2")
+labels  <- c("Geschlecht", "Bildung")
+
+text_df <- test_df |> compute.(targets = labels)
+
+expect_equal(collapse::funique(text_df[["LABEL1"]]), "Geschlecht",
+             info = "Unresolvable character entries in a do over vector are treated as plain text")
+expect_equal(collapse::funique(text_df[["LABEL2"]]), "Bildung",
+             info = "Unresolvable character entries in a do over vector are treated as plain text")
+
+
 # Compute handles multiple assignments
 variables  <- c("NEW_VAR1", "NEW_VAR2")
 values     <- c(1, 2)

@@ -1022,6 +1022,8 @@ load_file <- function(path,
 #'
 #' @param stack_files TRUE by default. Stacks data frames after loading them. If FALSE,
 #' returns all data frames in a list.
+#' @param reverse FALSE by default. If TRUE, reads in the files in reverse order. A keep
+#' list assigned per file is reversed as well.
 #'
 #' @examples
 #' # Load multiple files and stack them
@@ -1047,7 +1049,8 @@ load_file_multi <- function(file_list,
                             keep_list      = NULL,
                             stack_files    = TRUE,
                             keep_var_order = FALSE,
-                            by_reference   = FALSE){
+                            by_reference   = FALSE,
+                            reverse        = FALSE){
     print_start_message()
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1103,6 +1106,16 @@ load_file_multi <- function(file_list,
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     # Loading
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+    # Read in the files in reverse order if desired. The keep list is reversed
+    # as well, so that every file still gets the variables assigned to it.
+    if (reverse){
+        file_list <- rev(file_list)
+
+        if (!is.null(keep_list)){
+            keep_list <- rev(keep_list)
+        }
+    }
 
     # Loop through all files and import them one after another
     length_keep <- length(keep_list)

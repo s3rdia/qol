@@ -42,7 +42,8 @@ load_file_multi(
   keep_list = NULL,
   stack_files = TRUE,
   keep_var_order = FALSE,
-  by_reference = FALSE
+  by_reference = FALSE,
+  reverse = FALSE
 )
 }
 \arguments{
@@ -83,6 +84,9 @@ files.}
 
 \item{stack_files}{TRUE by default. Stacks data frames after loading them. If FALSE,
 returns all data frames in a list.}
+
+\item{reverse}{FALSE by default. If TRUE, reads in the files in reverse order. A keep
+list assigned per file is reversed as well.}
 }
 \value{
 Returns a data frame. \code{\link[=load_file_multi]{load_file_multi()}} can also return a list of data frame.

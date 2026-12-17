@@ -101,7 +101,8 @@ stacks the files into one data frame.</p>
 <span>  keep_list <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  stack_files <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  keep_var_order <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  by_reference <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  by_reference <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  reverse <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -173,6 +174,11 @@ files.</p></dd>
 <dt id="arg-stack-files">stack_files<a class="anchor" aria-label="anchor" href="#arg-stack-files"></a></dt>
 <dd><p>TRUE by default. Stacks data frames after loading them. If FALSE,
 returns all data frames in a list.</p></dd>
+
+
+<dt id="arg-reverse">reverse<a class="anchor" aria-label="anchor" href="#arg-reverse"></a></dt>
+<dd><p>FALSE by default. If TRUE, reads in the files in reverse order. A keep
+list assigned per file is reversed as well.</p></dd>
 
 </dl></div>
     <div class="section level2">

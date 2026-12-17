@@ -359,11 +359,22 @@ compute. <- function(data_frame,
                         index <- element
                     }
 
-                    if (is.numeric(vector)){
+                    if (is.numeric(vector) || is.logical(vector)){
                         expression <- vector[index]
                     }
                     else{
-                        expression <- as.name(vector[index])
+                        element <- vector[index]
+
+                        # Character entries are variable names if they can be resolved.
+                        # Otherwise they are plain text, e.g. labels passed via a vector.
+                        if (is.na(element) ||
+                            (!element %in% names(data_frame) &&
+                             !exists(element, envir = eval_enclosure, inherits = TRUE))){
+                            expression <- element
+                        }
+                        else{
+                            expression <- as.name(element)
+                        }
                     }
                 })
 

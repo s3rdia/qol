@@ -359,7 +359,7 @@ summarise_plus <- function(data_frame,
     # had one variable per statistic and no vectors.
     else if (!is.null(names(temp_statistics)) && all(nzchar(names(temp_statistics)))){
         statistics <- tolower(names(temp_statistics))
-        values     <- collapse::funique(temp_statistics)
+        values     <- unname(collapse::funique(temp_statistics))
         vars_per_stat_list <- as.list(temp_statistics)
     }
     # Prepare statistics vector as normal
@@ -381,7 +381,8 @@ summarise_plus <- function(data_frame,
     # to the passed symbol instead of the actual list. The statistic validation will
     # therefore result in an empty vector. This case is captured here to reevaluate
     # the statistics based on the original passed list of characters.
-    if (length(valid_stats) == 0 && is.list(original_statistics)){
+    if (length(valid_stats) == 0 && exists("original_statistics", inherits = FALSE) &&
+        is.list(original_statistics)){
         vars_per_stat_list <- original_statistics
         statistics         <- names(vars_per_stat_list)
         list_of_statistics <- get_complete_statistics_list(statistics)
@@ -413,11 +414,13 @@ summarise_plus <- function(data_frame,
 
     selected_stats <- list_of_statistics[valid_stats]
 
-    # Check if there are any statistics selected which aren't any kind of sums.
-    # If only sums are selected then it is faster to summarise first without formats
-    # and then apply the formats to a much smaller data frame.
+    # Check if there are any statistics selected which aren't shortcut-compatible.
+    # Sum/count-like stats and mean (via sum+freq components) can be pre-aggregated
+    # before formats are applied and finalised on the smaller formatted table. Min
+    # and max can be reduced on the smaller table as well.
     only_sums <- valid_stats[!valid_stats %in% c("sum", "sum_wgt", "freq", "freq_g0",
-                                                 "missing", "pct_group", "pct_total")]
+                                                 "missing", "pct_group", "pct_total",
+                                                 "mean", "min", "max")]
 
     # Check for invalid statistics
     invalid_stats <- requested[!requested %in% c(names(list_of_statistics), "sum_wgt",
@@ -661,28 +664,79 @@ summarise_plus <- function(data_frame,
         flag_shortcut <- TRUE
     }
 
-    # Pre summarise data frame if only sums as statistics selected
+    # Pre summarise data frame if only shortcut-compatible statistics selected
     if (flag_shortcut){
         print_step("MAJOR", "Pre summarise")
 
         monitor_df <- monitor_df |> monitor_end()
+
+        original_values <- values
+        shortcut_stats  <- valid_stats
+        mean_vars       <- character()
+
+        # Mean is not pre-computed as a direct statistic. Instead the needed components
+        # are pre-aggregated and the mean is finalised after formats are applied.
+        # Unweighted mean needs sum and freq. Weighted mean needs sum and a
+        # per-variable valid-weight denominator, because total sum_wgt would
+        # also include weights where the value itself is NA.
+        if ("mean" %in% valid_stats){
+            if (!is.null(vars_per_stat_list) && "mean" %in% names(vars_per_stat_list)){
+                mean_vars <- as.character(vars_per_stat_list[["mean"]])
+            }
+            else{
+                mean_vars <- original_values
+            }
+
+            # Remove the "mean" statistics and instead add "sum" and "freq"
+            shortcut_stats <- shortcut_stats[shortcut_stats != "mean"]
+
+            if (!"sum" %in% shortcut_stats){
+                shortcut_stats <- c(shortcut_stats, "sum")
+            }
+
+            if (!flag_weight && !"freq" %in% shortcut_stats){
+                shortcut_stats <- c(shortcut_stats, "freq")
+            }
+        }
 
         # Summarise first
         result_list <- data_frame |>
             matrix_summarise(values,
                              group_vars,
                              data_frame[[weight_var]],
-                             valid_stats,
+                             shortcut_stats,
                              list_of_statistics,
                              monitor_df,
                              !flag_shortcut)
 
-        data_frame  <- result_list[[1]]
-        monitor_df  <- result_list[[2]]
+        data_frame <- result_list[[1]]
+        monitor_df <- result_list[[2]]
         rm(result_list)
+
+        # For weighted means compute the per-variable weight denominator. This keeps
+        # the shortcut correct when some value is NA but its weight is not.
+        if ("mean" %in% valid_stats && flag_weight && length(mean_vars) > 0){
+            groups         <- collapse::GRP(original_df, group_vars, sort = !flag_shortcut)
+            weight_col     <- original_df[[weight_var]]
+            denominator_df <- data.table::as.data.table(groups[["groups"]])
+
+            for (mean_var in mean_vars){
+                denominator_df[[paste0(mean_var, "_denominator")]] <-
+                    collapse::fsum(as.numeric(!is.na(original_df[[mean_var]])) * weight_col, g = groups)
+            }
+
+            data_frame <- data_frame |>
+                collapse::join(denominator_df, on = group_vars, how = "left", verbose = FALSE, overid = 2)
+        }
 
         # Catch new variable names
         values <- data_frame |> inverse(group_vars)
+
+        # The final aggregation on the pre summarised data depends on the statistic:
+        # sums are added up, min and max are reduced again.
+        sum_values <- values[!grepl("_(min|max)$", values)]
+        min_values <- values[grepl("_min$", values)]
+        max_values <- values[grepl("_max$", values)]
     }
 
     #-------------------------------------------------------------------------#
@@ -714,10 +768,22 @@ summarise_plus <- function(data_frame,
         if (flag_shortcut){
             result_df <- data_frame |> apply_format(formats, group_vars, convert = convert)
 
-            # Final summarise with formatted data frame
+            # Final summarise with formatted data frame. Sums are added up,
+            # min and max are reduced again.
             result_df <- result_df |>
                 collapse::fgroup_by(group_vars) |>
-                collapse::fsummarise(across(values, collapse::fsum))
+                collapse::fsummarise(across(sum_values, collapse::fsum),
+                                     across(min_values, collapse::fmin),
+                                     across(max_values, collapse::fmax))
+
+            # Finalise mean from the pre-aggregated shortcut components
+            result_df <- finalise_mean_shortcut(result_df,
+                                                valid_stats,
+                                                mean_vars,
+                                                vars_per_stat_list,
+                                                original_values,
+                                                flag_weight,
+                                                flag_pct = any(c("pct_group", "pct_total") %in% requested))
 
             monitor_df <- monitor_df |> monitor_end()
 
@@ -842,9 +908,20 @@ summarise_plus <- function(data_frame,
             # Create a new original data frame to be able to remove NA values
             original_df_shortcut <- data_frame
 
-            # Final summarise
+            # Final summarise. Sums are added up, min and max are reduced again.
             total_df <- data_frame |>
-                collapse::fsummarise(across(values, collapse::fsum))
+                collapse::fsummarise(across(sum_values, collapse::fsum),
+                                     across(min_values, collapse::fmin),
+                                     across(max_values, collapse::fmax))
+
+            # Finalise mean from the pre-aggregated shortcut components
+            total_df <- finalise_mean_shortcut(total_df,
+                                               valid_stats,
+                                               mean_vars,
+                                               vars_per_stat_list,
+                                               original_values,
+                                               flag_weight,
+                                               flag_pct = any(c("pct_group", "pct_total") %in% requested))
 
             sum_columns   <- values[grepl("_sum$", values)]
             new_group_pct <- paste0(gsub("_sum$", "", sum_columns), "_pct_group")
@@ -1037,16 +1114,30 @@ summarise_plus <- function(data_frame,
                     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
                     if (flag_shortcut){
-                        # Final summarise with formatted data frame
+                        # Final summarise with formatted data frame. Sums are added
+                        # up, min and max are reduced again.
                         group_df <- data_frame |>
                             collapse::fgroup_by(combination) |>
-                            collapse::fsummarise(across(values, collapse::fsum)) |>
+                            collapse::fsummarise(across(sum_values, collapse::fsum),
+                                                 across(min_values, collapse::fmin),
+                                                 across(max_values, collapse::fmax)) |>
                             apply_format(formats, combination, convert = convert)
 
                         # Final summarise with formatted data frame
                         group_df <- group_df |>
                             collapse::fgroup_by(combination) |>
-                            collapse::fsummarise(across(values, collapse::fsum))
+                            collapse::fsummarise(across(sum_values, collapse::fsum),
+                                                 across(min_values, collapse::fmin),
+                                                 across(max_values, collapse::fmax))
+
+                        # Finalise mean from the pre-aggregated shortcut components
+                        group_df <- finalise_mean_shortcut(group_df,
+                                                           valid_stats,
+                                                           mean_vars,
+                                                           vars_per_stat_list,
+                                                           original_values,
+                                                           flag_weight,
+                                                           flag_pct = any(c("pct_group", "pct_total") %in% requested))
 
                         monitor_df <- monitor_df |> monitor_end()
 
@@ -1327,6 +1418,124 @@ static_statistics <- list(sum      = collapse::fsum,
                           first    = function(x, w, g) collapse::ffirst(x, g = g),
                           last     = function(x, w, g) collapse::flast(x, g = g),
                           missing  = function(x, w, g) collapse::fsum(data.table::as.data.table(is.na(x)), g = g))
+
+
+
+
+#' Get Shortcut Keep Columns
+#'
+#' @description
+#' Determines which sum/freq columns were requested on their own and therefore
+#' must not be dropped as temporary shortcut helper columns.
+#'
+#' @param stat The statistic name ("sum" or "freq").
+#' @param vars_per_stat_list Named list of variables per statistic, if provided.
+#' @param valid_stats The validated statistics requested by the user.
+#' @param original_values The original value variables requested by the user.
+#'
+#' @return
+#' Returns a character vector of column names to keep.
+#'
+#' @noRd
+get_shortcut_keep_cols <- function(stat,
+                                   vars_per_stat_list,
+                                   valid_stats,
+                                   original_values){
+    vars <- NULL
+
+    if (stat %in% names(vars_per_stat_list)){
+        vars <- as.character(vars_per_stat_list[[stat]])
+    }
+    else if (stat %in% valid_stats){
+        vars <- original_values
+    }
+
+    # Without variables for a statistic, vars stays NULL
+    sprintf("%s_%s", vars, stat)
+}
+
+
+#' Finalise Mean In Shortcut Path
+#'
+#' @description
+#' In the shortcut path the mean is computed from pre-aggregated sum and
+#' frequency/valid-weight components. This helper turns those components into
+#' the final mean and drops temporary helper columns when the user did not ask
+#' for them explicitly.
+#'
+#' @param data_frame The summarised data frame.
+#' @param valid_stats The validated statistics requested by the user.
+#' @param mean_vars The value variables for which mean should be computed.
+#' @param vars_per_stat_list Named list of variables per statistic, if provided.
+#' @param original_values The original value variables requested by the user.
+#' @param flag_weight TRUE if a weight variable was provided.
+#' @param flag_pct TRUE if percentages were requested. Then the sum columns
+#' have to be kept for the percentage calculation.
+#'
+#' @return
+#' Returns a data frame with final mean columns.
+#'
+#' @noRd
+finalise_mean_shortcut <- function(data_frame,
+                                   valid_stats,
+                                   mean_vars,
+                                   vars_per_stat_list,
+                                   original_values,
+                                   flag_weight,
+                                   flag_pct){
+    # Nothing to do when mean was not requested in the shortcut path
+    if (!"mean" %in% valid_stats || length(mean_vars) == 0){
+        return(data_frame)
+    }
+
+    if (flag_weight){
+        den_suffix <- "_denominator"
+    }
+    else{
+        den_suffix <- "_freq"
+    }
+
+    # Build the final mean from the pre-aggregated components
+    for (mean_var in mean_vars){
+        data_frame[[paste0(mean_var, "_mean")]] <-
+            data_frame[[paste0(mean_var, "_sum")]] /
+            data_frame[[paste0(mean_var, den_suffix)]]
+    }
+
+    # Determine which sum/freq columns were requested on their own
+    keep_cols <- c(get_shortcut_keep_cols("sum",
+                                          vars_per_stat_list,
+                                          valid_stats,
+                                          original_values),
+                   get_shortcut_keep_cols("freq",
+                                          vars_per_stat_list,
+                                          valid_stats,
+                                          original_values))
+
+    # Get all helper columns which were only needed to calculate the mean.
+    # The weighted denominators are never part of keep_cols, so they can be
+    # found with the same pattern search.
+    if (flag_weight){
+        drop_pattern <- "_sum$|_freq$|\\_denominator$"
+    }
+    else{
+        drop_pattern <- "_sum$|_freq$"
+    }
+
+    drop_cols <- setdiff(grep(drop_pattern, names(data_frame), value = TRUE), keep_cols)
+
+    # Sum columns are still needed later on to compute percentages, so they
+    # are only dropped at the very end of the summarise.
+    if (flag_pct){
+        drop_cols <- drop_cols[!grepl("_sum$", drop_cols)]
+    }
+
+    if (length(drop_cols) > 0){
+        data_frame <- dropp(data_frame, drop_cols)
+    }
+
+    data_frame
+}
 
 
 #' Compute Percentile Functions

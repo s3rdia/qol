@@ -255,6 +255,8 @@ Useful links:
 
 - <https://s3rdia.github.io/qol/>
 
+- <https://s3rdia.github.io/Der-TausendsassR/>
+
 - <https://s3rdia.github.io/qol_blog/>
 
 - Report bugs at <https://github.com/s3rdia/qol/issues>
