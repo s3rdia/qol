@@ -368,12 +368,13 @@ compute_group_percentages <- function(original_df,
                                       weight,
                                       list_of_statistics,
                                       monitor_df,
-                                      fast_pct){
+                                      fast_pct,
+                                      monitor = TRUE){
     if (!"pct_group" %in% statistics){
         return(list(summary_df, monitor_df))
     }
 
-    monitor_df <- monitor_df |> monitor_start("pct_group", paste0("Calc(", paste(group_vars, collapse = " + "), ")"))
+    monitor_df <- monitor_df |> monitor_start("pct_group", paste0("Calc(", paste(group_vars, collapse = " + "), ")"), monitor = monitor)
 
     # Create pseudo group variable for totals
     original_df[[".temp_key"]] <- 1
@@ -400,7 +401,7 @@ compute_group_percentages <- function(original_df,
                              original_df[[weight]],
                              c("sum", "sum_wgt"),
                              list_of_statistics,
-                             monitor_df)
+                             monitor_df, monitor = monitor)
 
         super_df <- super_df[[1]]
 
@@ -459,7 +460,7 @@ compute_group_percentages <- function(original_df,
         calculate_percentages(values, "pct_group", cut_off_var) |>
         collapse::fselect(-.temp_key)
 
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
     list(joined_df, monitor_df)
 }
@@ -490,12 +491,13 @@ compute_group_percentages_short <- function(summary_df,
                                             group_vars,
                                             values,
                                             monitor_df,
-                                            fast_pct){
+                                            fast_pct,
+                                            monitor = TRUE){
     if (!"pct_group" %in% statistics){
         return(list(summary_df, monitor_df))
     }
 
-    monitor_df <- monitor_df |> monitor_start("pct_group", paste0("Calc(", paste(group_vars, collapse = " + "), ")"))
+    monitor_df <- monitor_df |> monitor_start("pct_group", paste0("Calc(", paste(group_vars, collapse = " + "), ")"), monitor = monitor)
 
     # Get rid of the last grouping variable to get the grouping above the
     # desired grouping
@@ -520,7 +522,7 @@ compute_group_percentages_short <- function(summary_df,
     joined_df <- joined_df |>
         calculate_percentages(values, "pct_group", group_vars[length(group_vars)])
 
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
     list(joined_df, monitor_df)
 }
@@ -554,12 +556,13 @@ compute_total_percentages <- function(original_df,
                                       weight,
                                       list_of_statistics,
                                       monitor_df,
-                                      fast_pct){
+                                      fast_pct,
+                                      monitor = TRUE){
     if (!"pct_total" %in% statistics){
         return(list(summary_df, monitor_df))
     }
 
-    monitor_df <- monitor_df |> monitor_start("pct_total", paste0("Calc(", paste(group_vars, collapse = " + "), ")"))
+    monitor_df <- monitor_df |> monitor_start("pct_total", paste0("Calc(", paste(group_vars, collapse = " + "), ")"), monitor = monitor)
 
     # Generate new variable names for super_group totals
     new_names <- paste0(values, "_qol")
@@ -575,7 +578,7 @@ compute_total_percentages <- function(original_df,
                              super_df[[weight]],
                              c("sum", "sum_wgt"),
                              list_of_statistics,
-                             monitor_df)
+                             monitor_df, monitor = monitor)
 
         # Split results and monitor
         super_df <- super_df[[1]]
@@ -618,7 +621,7 @@ compute_total_percentages <- function(original_df,
         calculate_percentages(values, "pct_total", ".temp_key") |>
         collapse::fselect(-.temp_key)
 
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
     list(joined_df, monitor_df)
 
@@ -649,12 +652,13 @@ compute_total_percentages_short <- function(summary_df,
                                             values,
                                             last_group_var,
                                             pct_name = "pct_total",
-                                            monitor_df){
+                                            monitor_df,
+                                            monitor = TRUE){
     if (!pct_name %in% statistics){
         return(list(summary_df, monitor_df))
     }
 
-    monitor_df <- monitor_df |> monitor_start(pct_name, paste0("Calc(", paste(last_group_var, collapse = " + "), ")"))
+    monitor_df <- monitor_df |> monitor_start(pct_name, paste0("Calc(", paste(last_group_var, collapse = " + "), ")"), monitor = monitor)
 
     # Join super_df to summarized data frame
     summary_df[[".temp_key"]] <- 1
@@ -680,7 +684,7 @@ compute_total_percentages_short <- function(summary_df,
             collapse::fselect(-.temp_key)
     }
 
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
     list(joined_df, monitor_df)
 

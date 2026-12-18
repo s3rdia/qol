@@ -8,11 +8,11 @@
 \alias{monitor_plot}
 \title{Monitor Time Consumption}
 \usage{
-monitor_start(monitor_df, section, group = "Total")
+monitor_start(monitor_df, section, group = "Total", monitor = TRUE)
 
-monitor_end(monitor_df)
+monitor_end(monitor_df, monitor = TRUE)
 
-monitor_next(monitor_df, section, group = "Total")
+monitor_next(monitor_df, section, group = "Total", monitor = TRUE)
 
 monitor_plot(monitor_df, by = "section", draw_plot = TRUE)
 }
@@ -23,6 +23,9 @@ monitor_plot(monitor_df, by = "section", draw_plot = TRUE)
 
 \item{group}{Optionally pass a broader group name to be able to plot summarised delta times in addition to the detailed ones.
 "Total" as default value.}
+
+\item{monitor}{TRUE if timings should be collected, FALSE if the monitor calls should be
+skipped. The monitor parameter of the calling function is passed in here. TRUE by default.}
 
 \item{by}{Use "section" for a detailed plot and "group" for summarised categories.}
 

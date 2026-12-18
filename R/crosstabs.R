@@ -216,13 +216,12 @@ crosstabs <- function(data_frame,
                       print_miss     = .qol_options[["print_miss"]],
                       print          = .qol_options[["print"]],
                       monitor        = .qol_options[["monitor"]]){
-
     # Measure the time
     print_start_message()
 	print_step("GREY", "Error handling")
 
     #-------------------------------------------------------------------------#
-    monitor_df <- NULL |> monitor_start("Error handling", "Preparation")
+    monitor_df <- NULL |> monitor_start("Error handling", "Preparation", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     ###########################################################################
@@ -404,7 +403,7 @@ crosstabs <- function(data_frame,
     ###########################################################################
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Summary", "Summary")
+    monitor_df <- monitor_df |> monitor_next("Summary", "Summary", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MAJOR", "Computing stats.")
 
@@ -521,7 +520,7 @@ crosstabs <- function(data_frame,
 
     if (output %in% c("console", "text")){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Format tables", "Format tables")
+        monitor_df <- monitor_df |> monitor_next("Format tables", "Format tables", monitor = monitor)
         #---------------------------------------------------------------------#
 
         wb <- NULL
@@ -548,13 +547,13 @@ crosstabs <- function(data_frame,
 
         meta[["style"]] <- style
 
-        monitor_df <- monitor_df |> monitor_end()
+        monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
         # In case no by variables are provided
         if (length(by) == 0){
             wb_list <- format_cross_excel(wb, cross_tab, rows, columns, column_names,
                                           statistics, formats, by, titles, footnotes, style, output, show_total,
-                                          monitor_df = monitor_df)
+                                          monitor_df = monitor_df, monitor = monitor)
 
             wb         <- wb_list[[1]]
             monitor_df <- wb_list[[2]]
@@ -563,7 +562,7 @@ crosstabs <- function(data_frame,
         else{
             wb_list <- format_cross_by_excel(cross_tab, rows, columns, column_names,
                                              statistics, formats, by, titles, footnotes,
-                                             style, output, show_total, na.rm, print_miss, wb, monitor_df)
+                                             style, output, show_total, na.rm, print_miss, wb, monitor_df, monitor = monitor)
 
             wb         <- wb_list[[1]]
             monitor_df <- wb_list[[2]]
@@ -579,7 +578,7 @@ crosstabs <- function(data_frame,
 
     if (print){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Output tables", "Output tables")
+        monitor_df <- monitor_df |> monitor_next("Output tables", "Output tables", monitor = monitor)
         #---------------------------------------------------------------------#
 
         if (output %in% c("console")){
@@ -659,7 +658,7 @@ crosstabs <- function(data_frame,
     }
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
     monitor_df |> monitor_plot(draw_plot = monitor)
     #-------------------------------------------------------------------------#
 
@@ -1019,9 +1018,10 @@ format_cross_excel <- function(wb,
                                show_total,
                                by_info = NULL,
                                index   = NULL,
-                               monitor_df){
+                               monitor_df,
+                               monitor = TRUE){
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_start("Excel prepare", "Format")
+    monitor_df <- monitor_df |> monitor_start("Excel prepare", "Format", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1030,7 +1030,7 @@ format_cross_excel <- function(wb,
 
     for (stat in statistics){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Excel prepare", "Format")
+        monitor_df <- monitor_df |> monitor_next("Excel prepare", "Format", monitor = monitor)
         #---------------------------------------------------------------------#
         if (is.null(by_info)){ print_step("MINOR", "[stat]: Build header", stat = stat) }
 
@@ -1099,7 +1099,7 @@ format_cross_excel <- function(wb,
         #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Excel titles/footnotes", "Format")
+        monitor_df <- monitor_df |> monitor_next("Excel titles/footnotes", "Format", monitor = monitor)
         #---------------------------------------------------------------------#
         if (is.null(by_info)){ print_step("MINOR", "[stat]: Format titles and footnotes", stat = stat) }
 
@@ -1108,7 +1108,7 @@ format_cross_excel <- function(wb,
             format_titles_foot_excel(titles, footnotes, cross_ranges, style, output)
 
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Excel data", "Format")
+        monitor_df <- monitor_df |> monitor_next("Excel data", "Format", monitor = monitor)
         #---------------------------------------------------------------------#
         if (is.null(by_info)){ print_step("MINOR", "[stat]: Insert data", stat = stat) }
 
@@ -1123,7 +1123,7 @@ format_cross_excel <- function(wb,
         # excel output.
         if (output == "excel"){
             #-----------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next("Excel widths/heights", "Format")
+            monitor_df <- monitor_df |> monitor_next("Excel widths/heights", "Format", monitor = monitor)
             #-----------------------------------------------------------------#
             if (is.null(by_info)){ print_step("MINOR", "[stat]: Adjust row heights and column widths", stat = stat) }
 
@@ -1140,7 +1140,7 @@ format_cross_excel <- function(wb,
             # Fill all cells with background color
             if (style[["background_color"]] != ""){
                 #-----------------------------------------------------------------#
-                monitor_df <- monitor_df |> monitor_next("Excel background", "Format")
+                monitor_df <- monitor_df |> monitor_next("Excel background", "Format", monitor = monitor)
                 #-----------------------------------------------------------------#
                 if (is.null(by_info)){ print_step("MINOR", "[stat]: Fill background", stat = stat) }
 
@@ -1157,7 +1157,7 @@ format_cross_excel <- function(wb,
             }
 
             #-----------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next("Excel cell styles", "Format")
+            monitor_df <- monitor_df |> monitor_next("Excel cell styles", "Format", monitor = monitor)
             #-----------------------------------------------------------------#
             if (is.null(by_info)){ print_step("MINOR", "[stat]: Add cell styles", stat = stat) }
 
@@ -1177,7 +1177,7 @@ format_cross_excel <- function(wb,
             # Draw inner table cells as heat map with conditional formatting
             if (style[["as_heatmap"]]){
                 #-----------------------------------------------------------------#
-                monitor_df <- monitor_df |> monitor_next("Excel format heatmap", "Format")
+                monitor_df <- monitor_df |> monitor_next("Excel format heatmap", "Format", monitor = monitor)
                 #-----------------------------------------------------------------#
                 if (is.null(by_info)){ print_step("MINOR", "[stat]: Add heatmap", stat = stat) }
 
@@ -1209,7 +1209,7 @@ format_cross_excel <- function(wb,
         }
     }
 
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
     # Return workbook
     list(wb, monitor_df)
@@ -1402,9 +1402,10 @@ format_cross_by_excel <- function(cross_tab,
                                   na.rm,
                                   print_miss,
                                   wb,
-                                  monitor_df){
+                                  monitor_df,
+                                  monitor = TRUE){
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_start("Excel prepare (by)", "Format by")
+    monitor_df <- monitor_df |> monitor_start("Excel prepare (by)", "Format by", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     # Print message if multilabels are applied
@@ -1422,11 +1423,11 @@ format_cross_by_excel <- function(cross_tab,
 
     index <- 1
 
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
     for (by_var in by){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_start(paste0("Excel prepare (", by_var, ")"), "Format by")
+        monitor_df <- monitor_df |> monitor_start(paste0("Excel prepare (", by_var, ")"), "Format by", monitor = monitor)
         #---------------------------------------------------------------------#
 
         # Absolute sheet index of the first sheet in the current by series. The
@@ -1447,7 +1448,7 @@ format_cross_by_excel <- function(cross_tab,
             values <- collapse::funique(cross_by[["by_vars"]])
         }
 
-        monitor_df <- monitor_df |> monitor_end()
+        monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
         #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
         # Loop through all unique values to generate tables per expression
@@ -1460,7 +1461,7 @@ format_cross_by_excel <- function(cross_tab,
             }
 
             #-----------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_start(paste0("Excel (", by_var, "_", value, ")"), "Format by")
+            monitor_df <- monitor_df |> monitor_start(paste0("Excel (", by_var, "_", value, ")"), "Format by", monitor = monitor)
             #-----------------------------------------------------------------#
             print_step("MINOR", "[by] = [value]", by = by, value = value)
 
@@ -1518,7 +1519,7 @@ format_cross_by_excel <- function(cross_tab,
                                               show_total,
                                               by_info,
                                               index,
-                                              NULL)
+                                              NULL, monitor = monitor)
 
                 # Remember the first sheet of this by series for cloning
                 first_series_sheet <- length(wb_list[[1]]$get_sheet_names())
@@ -1541,7 +1542,7 @@ format_cross_by_excel <- function(cross_tab,
                                               show_total,
                                               by_info,
                                               index,
-                                              NULL)
+                                              NULL, monitor = monitor)
 
                 # Clone entire style from the first sheet of the current by series
                 current_sheet <- length(wb_list[[1]]$get_sheet_names())
@@ -1553,10 +1554,10 @@ format_cross_by_excel <- function(cross_tab,
 
             wb <- wb_list[[1]]
 
-            monitor_df <- monitor_df |> monitor_end()
+            monitor_df <- monitor_df |> monitor_end(monitor = monitor)
         }
 
-        monitor_df <- monitor_df |> monitor_end()
+        monitor_df <- monitor_df |> monitor_end(monitor = monitor)
     }
 
     # Return workbook

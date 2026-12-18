@@ -47,7 +47,7 @@ content_report <- function(data_frame,
     data_frame <- strip_qol_attributes(data_frame)
 
     #-------------------------------------------------------------------------#
-    monitor_df <- NULL |> monitor_start("Global information", "Global information")
+    monitor_df <- NULL |> monitor_start("Global information", "Global information", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     ###########################################################################
@@ -79,7 +79,7 @@ content_report <- function(data_frame,
     ###########################################################################
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Type", "Per variable information")
+    monitor_df <- monitor_df |> monitor_next("Type", "Per variable information", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     print_step("MAJOR", "Collecting per variable information")
@@ -91,7 +91,7 @@ content_report <- function(data_frame,
     )
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Unique values", "Per variable information")
+    monitor_df <- monitor_df |> monitor_next("Unique values", "Per variable information", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     print_step("MINOR", "Number of unique values")
@@ -99,7 +99,7 @@ content_report <- function(data_frame,
     variable_report[["unique"]] <- sapply(data_frame, data.table::uniqueN)
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Missing values", "Per variable information")
+    monitor_df <- monitor_df |> monitor_next("Missing values", "Per variable information", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     print_step("MINOR", "Number of missing values")
@@ -108,7 +108,7 @@ content_report <- function(data_frame,
     variable_report[["na_pct"]]   <- sapply(data_frame, function(variable) round_values(collapse::fsum(is.na(variable))/length(variable) * 100, 1))
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Longest value", "Per variable information")
+    monitor_df <- monitor_df |> monitor_next("Longest value", "Per variable information", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     print_step("MINOR", "Longest value")
@@ -116,7 +116,7 @@ content_report <- function(data_frame,
     variable_report[["longest"]] <- sapply(data_frame, get_max_length)
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Min/Max value", "Per variable information")
+    monitor_df <- monitor_df |> monitor_next("Min/Max value", "Per variable information", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     print_step("MINOR", "Min and max value")
@@ -125,7 +125,7 @@ content_report <- function(data_frame,
     variable_report[["max_val"]] <- sapply(data_frame, format_value, type_func = max, type = "max")
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Top value", "Per variable information")
+    monitor_df <- monitor_df |> monitor_next("Top value", "Per variable information", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     print_step("MINOR", "Top value")
@@ -133,7 +133,7 @@ content_report <- function(data_frame,
     variable_report[["top_freq"]] <- sapply(data_frame, get_top_value)
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Create report", "Create report")
+    monitor_df <- monitor_df |> monitor_next("Create report", "Create report", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     if (!is_no_print_active()){
@@ -194,7 +194,7 @@ content_report <- function(data_frame,
     }
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
     monitor_df |> monitor_plot(draw_plot = monitor)
     #-------------------------------------------------------------------------#
 

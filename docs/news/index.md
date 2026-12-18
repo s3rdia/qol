@@ -16,6 +16,11 @@
 - [`load_file_multi()`](https://s3rdia.github.io/qol/reference/save_load.md):
   New parameter `reverse` reads in the provided files in reverse order.
   A `keep_list` assigned per file is reversed as well. (17.12.2026)
+- [`monitor_start()`](https://s3rdia.github.io/qol/reference/monitor.md),
+  [`monitor_end()`](https://s3rdia.github.io/qol/reference/monitor.md),
+  [`monitor_next()`](https://s3rdia.github.io/qol/reference/monitor.md):
+  New `monitor` parameter decides whether to keep track of time stamps
+  or to skip them. (18.12.2026)
 
 ### Fixed
 
@@ -39,6 +44,16 @@
   also use the shortcut route. This gives a massive speed boost and
   reduces memory allocation to a minimum especially when using
   multilabel formats. (17.12.2026)
+- Message system: Plain text messages without bracket placeholders now
+  skip the formatting/substitution work, message token handling no
+  longer recomputes the call stack, and suppression checks are lighter.
+  This reduces overhead and memory allocation when many messages are
+  produced. (18.12.2026)
+- [`monitor_start()`](https://s3rdia.github.io/qol/reference/monitor.md),
+  [`monitor_end()`](https://s3rdia.github.io/qol/reference/monitor.md),
+  [`monitor_next()`](https://s3rdia.github.io/qol/reference/monitor.md):
+  Time stamps are now only produced if the new `monitor` parameter is
+  set to TRUE. (18.12.2026)
 
 #### Additionally
 

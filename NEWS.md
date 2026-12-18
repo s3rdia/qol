@@ -8,6 +8,7 @@
 
 * `summarise_plus()`: Now accepts variable vectors for `class` and `values` parameters. (16.12.2026)
 * `load_file_multi()`: New parameter `reverse` reads in the provided files in reverse order. A `keep_list` assigned per file is reversed as well. (17.12.2026)
+* `monitor_start()`, `monitor_end()`, `monitor_next()`: New `monitor` parameter decides whether to keep track of time stamps or to skip them. (18.12.2026)
 
 ## Fixed
 
@@ -17,6 +18,8 @@
 ## Optimization
 
 * `summarise_plus()`: The `mean` `statistics` now uses the shortcut route by pre-aggregating their additive components (`sum` and `freq`, or a per-variable valid-weight denominator for weighted means) and reducing them again on the smaller formatted table. The `min` and `max` `statistics` now also use the shortcut route. This gives a massive speed boost and reduces memory allocation to a minimum especially when using multilabel formats. (17.12.2026)
+* Message system: Plain text messages without bracket placeholders now skip the formatting/substitution work, message token handling no longer recomputes the call stack, and suppression checks are lighter. This reduces overhead and memory allocation when many messages are produced. (18.12.2026)
+* `monitor_start()`, `monitor_end()`, `monitor_next()`: Time stamps are now only produced if the new `monitor` parameter is set to TRUE. (18.12.2026)
 
 ### Additionally
 

@@ -20,11 +20,11 @@ delta. In addition directly starts a new timing for a new section.
 ## Usage
 
 ``` r
-monitor_start(monitor_df, section, group = "Total")
+monitor_start(monitor_df, section, group = "Total", monitor = TRUE)
 
-monitor_end(monitor_df)
+monitor_end(monitor_df, monitor = TRUE)
 
-monitor_next(monitor_df, section, group = "Total")
+monitor_next(monitor_df, section, group = "Total", monitor = TRUE)
 
 monitor_plot(monitor_df, by = "section", draw_plot = TRUE)
 ```
@@ -45,6 +45,12 @@ monitor_plot(monitor_df, by = "section", draw_plot = TRUE)
   Optionally pass a broader group name to be able to plot summarised
   delta times in addition to the detailed ones. "Total" as default
   value.
+
+- monitor:
+
+  TRUE if timings should be collected, FALSE if the monitor calls should
+  be skipped. The monitor parameter of the calling function is passed in
+  here. TRUE by default.
 
 - by:
 

@@ -11,6 +11,8 @@
 #' @param section A named section for which to store delta times.
 #' @param group Optionally pass a broader group name to be able to plot summarised delta times in addition to the detailed ones.
 #' "Total" as default value.
+#' @param monitor TRUE if timings should be collected, FALSE if the monitor calls should be
+#' skipped. The monitor parameter of the calling function is passed in here. TRUE by default.
 #'
 #' @return
 #' Returns a small data table with section-, group-names and corresponding delta times.
@@ -86,7 +88,15 @@ NULL
 #' @rdname monitor
 #'
 #' @export
-monitor_start <- function(monitor_df, section, group = "Total"){
+monitor_start <- function(monitor_df,
+                          section,
+                          group   = "Total",
+                          monitor = TRUE){
+    # Don't collect any timings if monitoring is turned off
+    if (!monitor){
+        return(monitor_df)
+    }
+
     if (is.null(monitor_df)){
         monitor_df <- data.table::data.table()
     }
@@ -106,7 +116,13 @@ monitor_start <- function(monitor_df, section, group = "Total"){
 #' @rdname monitor
 #'
 #' @export
-monitor_end <- function(monitor_df){
+monitor_end <- function(monitor_df,
+                        monitor = TRUE){
+    # Don't collect any timings if monitoring is turned off
+    if (!monitor){
+        return(monitor_df)
+    }
+
     # Set end time in last timed row
     monitor_df[collapse::fnrow(monitor_df), "end"]   <- as.numeric(Sys.time())
     monitor_df[collapse::fnrow(monitor_df), "delta"] <- monitor_df[collapse::fnrow(monitor_df), "end"] - monitor_df[collapse::fnrow(monitor_df), "start"]
@@ -122,10 +138,18 @@ monitor_end <- function(monitor_df){
 #' @rdname monitor
 #'
 #' @export
-monitor_next <- function(monitor_df, section, group = "Total"){
+monitor_next <- function(monitor_df,
+                         section,
+                         group   = "Total",
+                         monitor = TRUE){
+    # Don't collect any timings if monitoring is turned off
+    if (!monitor){
+        return(monitor_df)
+    }
+
     # End current section and directly start new one
-    monitor_df <- monitor_df |> monitor_end()
-    monitor_df <- monitor_df |> monitor_start(section, group)
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
+    monitor_df <- monitor_df |> monitor_start(section, group, monitor = monitor)
 
     monitor_df
 }
@@ -140,7 +164,9 @@ monitor_next <- function(monitor_df, section, group = "Total"){
 #' @rdname monitor
 #'
 #' @export
-monitor_plot <- function(monitor_df, by = "section", draw_plot = TRUE){
+monitor_plot <- function(monitor_df,
+                         by        = "section",
+                         draw_plot = TRUE){
     if (!draw_plot){
         return(invisible(monitor_df))
     }

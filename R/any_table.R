@@ -478,13 +478,12 @@ any_table <- function(data_frame,
                       print_miss     = .qol_options[["print_miss"]],
                       print          = .qol_options[["print"]],
                       monitor        = .qol_options[["monitor"]]){
-
     # Measure the time
     print_start_message()
 	print_step("GREY", "Error handling")
 
     #-------------------------------------------------------------------------#
-    monitor_df <- NULL |> monitor_start("Error handling", "Preparation")
+    monitor_df <- NULL |> monitor_start("Error handling", "Preparation", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     ###########################################################################
@@ -1138,7 +1137,7 @@ any_table <- function(data_frame,
     ###########################################################################
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Summary", "Summary")
+    monitor_df <- monitor_df |> monitor_next("Summary", "Summary", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MAJOR", "Computing stats")
     print_step("Minor", "Summarise")
@@ -1318,7 +1317,7 @@ any_table <- function(data_frame,
     # based on the row totals.
     if (row_pct){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Row percentages", "Summary")
+        monitor_df <- monitor_df |> monitor_next("Row percentages", "Summary", monitor = monitor)
         #---------------------------------------------------------------------#
 
         current_values <- paste0(values, "_sum")
@@ -1368,7 +1367,7 @@ any_table <- function(data_frame,
                              "sum",
                              get_complete_statistics_list("sum"),
                              monitor_df,
-                             FALSE)
+                             FALSE, monitor = monitor)
 
         group_df <- result_list[[1]] |>
             rename_pattern("_sum", "_row_sum")
@@ -1407,7 +1406,7 @@ any_table <- function(data_frame,
     # based on the row totals.
     if (col_pct){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Column percentages", "Summary")
+        monitor_df <- monitor_df |> monitor_next("Column percentages", "Summary", monitor = monitor)
         #---------------------------------------------------------------------#
 
         current_values <- paste0(values, "_sum")
@@ -1458,7 +1457,7 @@ any_table <- function(data_frame,
                              "sum",
                              get_complete_statistics_list("sum"),
                              monitor_df,
-                             FALSE)
+                             FALSE, monitor = monitor)
 
         group_df <- result_list[[1]] |>
             rename_pattern("_sum", "_col_sum")
@@ -1501,7 +1500,7 @@ any_table <- function(data_frame,
     # and join them to the main data frame.
     if (length(pct_group) > 1){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Additional group pct", "Summary")
+        monitor_df <- monitor_df |> monitor_next("Additional group pct", "Summary", monitor = monitor)
         #---------------------------------------------------------------------#
 
         # Pre summarise data frame in order to compute additional group percentages faster.
@@ -1515,7 +1514,7 @@ any_table <- function(data_frame,
                              "sum",
                              get_complete_statistics_list("sum"),
                              monitor_df,
-                             FALSE)
+                             FALSE, monitor = monitor)
 
         group_df <- group_df[[1]] |> collapse::frename(stats::setNames(current_values, values))
 
@@ -1573,7 +1572,7 @@ any_table <- function(data_frame,
     if (length(pct_value) > 0){
         if (!(length(pct_value) == 1 && pct_value == "")){
             #---------------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next("Value percentages", "Summary")
+            monitor_df <- monitor_df |> monitor_next("Value percentages", "Summary", monitor = monitor)
             #---------------------------------------------------------------------#
 
             for (i in seq_along(pct_value)){
@@ -1667,7 +1666,7 @@ any_table <- function(data_frame,
 
     if (length(compute) > 0){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Individual calculations", "Summary")
+        monitor_df <- monitor_df |> monitor_next("Individual calculations", "Summary", monitor = monitor)
         #---------------------------------------------------------------------#
         print_step("Minor", "Individual calculations")
 
@@ -1799,7 +1798,7 @@ any_table <- function(data_frame,
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Transform table", "Transform")
+    monitor_df <- monitor_df |> monitor_next("Transform table", "Transform", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MAJOR", "Rearranging data for output table")
 
@@ -1959,7 +1958,7 @@ any_table <- function(data_frame,
 
             if (length(pct_block) > 0){
                 #-------------------------------------------------------------------------#
-                monitor_df <- monitor_df |> monitor_next("Block percentages", "Block percentages")
+                monitor_df <- monitor_df |> monitor_next("Block percentages", "Block percentages", monitor = monitor)
                 #-------------------------------------------------------------------------#
 
                 # Loop over rows and columns. The calculation is basically the same, but the
@@ -2024,7 +2023,7 @@ any_table <- function(data_frame,
                 }
 
                 #-------------------------------------------------------------------------#
-                monitor_df <- monitor_df |> monitor_next("Transform table", "Transform")
+                monitor_df <- monitor_df |> monitor_next("Transform table", "Transform", monitor = monitor)
                 #-------------------------------------------------------------------------#
             }
 
@@ -2452,7 +2451,7 @@ any_table <- function(data_frame,
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Excel prepare", "Format")
+    monitor_df <- monitor_df |> monitor_next("Excel prepare", "Format", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MAJOR", "Formatting table")
 
@@ -2477,7 +2476,7 @@ any_table <- function(data_frame,
 
     meta[["style"]] <- style
 
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
     # With the "no" output all Excel styling is skipped. Only the table and the
     # meta information are returned, so that combine_into_workbook can style the
@@ -2491,7 +2490,7 @@ any_table <- function(data_frame,
             wb_list <- format_any_excel(workbook, any_tab, rows, columns, statistics,
                                         by, titles, footnotes, var_labels, stat_labels,
                                         box, any_header,
-                                        style, output, monitor_df = monitor_df)
+                                        style, output, monitor_df = monitor_df, monitor = monitor)
 
             wb         <- wb_list[[1]]
             monitor_df <- wb_list[[2]]
@@ -2502,13 +2501,13 @@ any_table <- function(data_frame,
                 wb_list <- format_any_by_excel(workbook, any_tab, rows, columns, statistics,
                                                by, titles, footnotes, var_labels, stat_labels,
                                                box, any_header,
-                                               style, output, na.rm, print_miss, monitor_df)
+                                               style, output, na.rm, print_miss, monitor_df, monitor = monitor)
             }
             else{
                 wb_list <- format_by_single_table(workbook, any_tab, rows, columns, statistics,
                                                   by, titles, footnotes, var_labels, stat_labels,
                                                   box, any_header,
-                                                  style, output, na.rm, print_miss, monitor_df)
+                                                  style, output, na.rm, print_miss, monitor_df, monitor = monitor)
             }
 
             wb         <- wb_list[[1]]
@@ -2526,7 +2525,7 @@ any_table <- function(data_frame,
     if (print){
         print_step("MAJOR", "Output table")
 
-        monitor_df <- monitor_df |> monitor_next("Output tables", "Output tables")
+        monitor_df <- monitor_df |> monitor_next("Output tables", "Output tables", monitor = monitor)
 
         # Excel based output
         if (output != "html"){
@@ -2606,7 +2605,7 @@ any_table <- function(data_frame,
     print_closing(10)
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
     monitor_df |> monitor_plot(draw_plot = monitor)
     #-------------------------------------------------------------------------#
 
@@ -2668,9 +2667,10 @@ format_any_excel <- function(wb,
                              output,
                              by_info = NULL,
                              index   = NULL,
-                             monitor_df){
+                             monitor_df,
+                             monitor = TRUE){
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_start("Excel prepare", "Format")
+    monitor_df <- monitor_df |> monitor_start("Excel prepare", "Format", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -2741,7 +2741,7 @@ format_any_excel <- function(wb,
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Excel data", "Format")
+    monitor_df <- monitor_df |> monitor_next("Excel data", "Format", monitor = monitor)
     #-------------------------------------------------------------------------#
     if (is.null(by_info)){ print_step("MINOR", "Insert data") }
 
@@ -2763,7 +2763,7 @@ format_any_excel <- function(wb,
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Excel titles/footnotes", "Format")
+    monitor_df <- monitor_df |> monitor_next("Excel titles/footnotes", "Format", monitor = monitor)
     #-------------------------------------------------------------------------#
     if (is.null(by_info)){ print_step("MINOR", "Format titles and footnotes") }
 
@@ -2782,19 +2782,19 @@ format_any_excel <- function(wb,
 
         # Merge column and row headers
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Excel format col headers", "Format")
+        monitor_df <- monitor_df |> monitor_next("Excel format col headers", "Format", monitor = monitor)
         #---------------------------------------------------------------------#
         wb <- wb |>
             handle_col_header_merge(column_header[, -c(1:any_ranges[["cat_col.width"]]), drop = FALSE], any_ranges, style)
 
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Excel format row headers", "Format")
+        monitor_df <- monitor_df |> monitor_next("Excel format row headers", "Format", monitor = monitor)
         #---------------------------------------------------------------------#
         wb <- wb |>
             handle_row_header_merge(any_tab[, 1:any_ranges[["cat_col.width"]]], any_ranges)
 
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Excel widths/heights", "Format")
+        monitor_df <- monitor_df |> monitor_next("Excel widths/heights", "Format", monitor = monitor)
         #---------------------------------------------------------------------#
         if (is.null(by_info)){ print_step("MINOR", "Adjust row heights and column widths") }
 
@@ -2811,7 +2811,7 @@ format_any_excel <- function(wb,
         # Fill all cells with background color
         if (style[["background_color"]] != ""){
             #-----------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next("Excel background", "Format")
+            monitor_df <- monitor_df |> monitor_next("Excel background", "Format", monitor = monitor)
             #-----------------------------------------------------------------#
             if (is.null(by_info)){ print_step("MINOR", "Fill background") }
 
@@ -2829,7 +2829,7 @@ format_any_excel <- function(wb,
 
         # Style table
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Excel cell styles", "Format")
+        monitor_df <- monitor_df |> monitor_next("Excel cell styles", "Format", monitor = monitor)
         #---------------------------------------------------------------------#
         if (is.null(by_info)){ print_step("MINOR", "Add cell styles") }
 
@@ -2857,7 +2857,7 @@ format_any_excel <- function(wb,
         }
 
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Excel number formats", "Format")
+        monitor_df <- monitor_df |> monitor_next("Excel number formats", "Format", monitor = monitor)
         #---------------------------------------------------------------------#
         if (is.null(by_info)){ print_step("MINOR", "Format numbers") }
 
@@ -2876,7 +2876,7 @@ format_any_excel <- function(wb,
         # Draw inner table cells as heat map with conditional formatting
         if (style[["as_heatmap"]]){
             #-----------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next("Excel format heatmap", "Format")
+            monitor_df <- monitor_df |> monitor_next("Excel format heatmap", "Format", monitor = monitor)
             #-----------------------------------------------------------------#
             if (is.null(by_info)){ print_step("MINOR", "Add heatmap") }
 
@@ -2929,7 +2929,7 @@ format_any_excel <- function(wb,
         wb$add_named_region(dims = any_ranges[["footnote_range"]], name = "footnotes", local_sheet = TRUE)
     }
 
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
     # Return workbook
     list(wb, monitor_df)
@@ -3271,7 +3271,8 @@ format_any_by_excel <- function(wb,
                                 output,
                                 na.rm,
                                 print_miss,
-                                monitor_df){
+                                monitor_df,
+                                monitor = TRUE){
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     # Loop through all by variables
@@ -3281,7 +3282,7 @@ format_any_by_excel <- function(wb,
 
     for (by_var in by){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_start(paste0("Excel prepare (", by_var, ")"), "Format by")
+        monitor_df <- monitor_df |> monitor_start(paste0("Excel prepare (", by_var, ")"), "Format by", monitor = monitor)
         #---------------------------------------------------------------------#
 
         # Absolute sheet index of the first sheet in the current by series. The
@@ -3302,7 +3303,7 @@ format_any_by_excel <- function(wb,
             values <- collapse::funique(any_by[["by_vars"]])
         }
 
-        monitor_df <- monitor_df |> monitor_end()
+        monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
         #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
         # Loop through all unique values to generate tables per expression
@@ -3315,7 +3316,7 @@ format_any_by_excel <- function(wb,
             }
 
             #-----------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_start(paste0("Excel (", by_var, "_", value, ")"), "Format by")
+            monitor_df <- monitor_df |> monitor_start(paste0("Excel (", by_var, "_", value, ")"), "Format by", monitor = monitor)
             #-----------------------------------------------------------------#
             print_step("MINOR", "[by] = [value]", by = by_var, value = value)
 
@@ -3377,7 +3378,7 @@ format_any_by_excel <- function(wb,
                                             output,
                                             by_info,
                                             index,
-                                            NULL)
+                                            NULL, monitor = monitor)
 
                 # Remember the first sheet of this by series for cloning
                 first_series_sheet <- length(wb_list[[1]]$get_sheet_names())
@@ -3402,7 +3403,7 @@ format_any_by_excel <- function(wb,
                                             "excel_nostyle",
                                             by_info,
                                             index,
-                                            NULL)
+                                            NULL, monitor = monitor)
 
                 # Clone entire style from the first sheet of the current by series
                 current_sheet <- length(wb_list[[1]]$get_sheet_names())
@@ -3414,10 +3415,10 @@ format_any_by_excel <- function(wb,
 
             wb <- wb_list[[1]]
 
-            monitor_df <- monitor_df |> monitor_end()
+            monitor_df <- monitor_df |> monitor_end(monitor = monitor)
         }
 
-        monitor_df <- monitor_df |> monitor_end()
+        monitor_df <- monitor_df |> monitor_end(monitor = monitor)
     }
 
     # Return workbook
@@ -3477,9 +3478,10 @@ format_by_single_table <- function(wb,
                                    output,
                                    na.rm,
                                    print_miss,
-                                   monitor_df){
+                                   monitor_df,
+                                   monitor = TRUE){
     #---------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_start("Insert subheaders", "Format by")
+    monitor_df <- monitor_df |> monitor_start("Insert subheaders", "Format by", monitor = monitor)
     #---------------------------------------------------------------------#
 
     # Store the variable names for later
@@ -3542,7 +3544,7 @@ format_by_single_table <- function(wb,
     # Generate tables as normal but base is filtered data frame
     any_tab <- any_tab |> dropp(".subheader")
 
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
     wb_list <- format_any_excel(wb,
                                 any_tab,
@@ -3558,7 +3560,7 @@ format_by_single_table <- function(wb,
                                 any_header,
                                 style,
                                 output,
-                                monitor_df = monitor_df)
+                                monitor_df = monitor_df, monitor = monitor)
 
     # Return workbook
     list(wb_list[[1]], wb_list[[2]])
@@ -3738,7 +3740,7 @@ combine_into_workbook <- function(...,
                                   print               = .qol_options[["print"]],
                                   monitor             = .qol_options[["monitor"]]){
     #-------------------------------------------------------------------------#
-    monitor_df <- NULL |> monitor_start("Prepare combine", "Prepare")
+    monitor_df <- NULL |> monitor_start("Prepare combine", "Prepare", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     # Measure the time
@@ -3782,7 +3784,7 @@ combine_into_workbook <- function(...,
 
     for (table in tables){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next(paste0("Format ", tab_names[i]), "Format tables")
+        monitor_df <- monitor_df |> monitor_next(paste0("Format ", tab_names[i]), "Format tables", monitor = monitor)
         #---------------------------------------------------------------------#
         print_step("MINOR", "{tabs}", tabs = tab_names[i])
 
@@ -3808,7 +3810,7 @@ combine_into_workbook <- function(...,
                                      meta[["statistics"]], meta[["by"]], meta[["titles"]],
                                      meta[["footnotes"]], meta[["var_labels"]], meta[["stat_labels"]],
                                      meta[["box"]], meta[["any_header"]],
-                                     meta[["style"]], meta[["output"]], monitor_df = monitor_df))
+                                     meta[["style"]], meta[["output"]], monitor_df = monitor_df, monitor = monitor))
 
                 wb <- wb_list[[1]]
             }
@@ -3820,7 +3822,7 @@ combine_into_workbook <- function(...,
                                         meta[["footnotes"]], meta[["var_labels"]], meta[["stat_labels"]],
                                         meta[["box"]], meta[["any_header"]],
                                         meta[["style"]], meta[["output"]], meta[["na.rm"]], meta[["print_miss"]],
-                                        monitor_df))
+                                        monitor_df, monitor = monitor))
 
                 wb <- wb_list[[1]]
             }
@@ -3834,7 +3836,7 @@ combine_into_workbook <- function(...,
             wb_list <- suppressMessages(
                 format_df_excel(wb, table[["table"]], meta[["titles"]], meta[["footnotes"]],
                                 meta[["var_labels"]], meta[["style"]], meta[["column_align"]],
-                                meta[["output"]], monitor_df))
+                                meta[["output"]], monitor_df, monitor = monitor))
 
             wb <- wb_list[[1]]
         }
@@ -3851,7 +3853,7 @@ combine_into_workbook <- function(...,
                                        meta[["column_names"]], meta[["statistics"]], meta[["formats"]],
                                        meta[["by"]], meta[["titles"]], meta[["footnotes"]],
                                        meta[["style"]], meta[["output"]], meta[["show_total"]],
-                                       monitor_df = monitor_df))
+                                       monitor_df = monitor_df, monitor = monitor))
 
                 wb <- wb_list[[1]]
             }
@@ -3862,7 +3864,7 @@ combine_into_workbook <- function(...,
                                           meta[["column_names"]], meta[["statistics"]], meta[["formats"]],
                                           meta[["by"]], meta[["titles"]], meta[["footnotes"]],
                                           meta[["style"]], meta[["output"]], meta[["show_total"]],
-                                          meta[["na.rm"]], meta[["print_miss"]], wb, monitor_df))
+                                          meta[["na.rm"]], meta[["print_miss"]], wb, monitor_df, monitor = monitor))
 
                 wb <- wb_list[[1]]
             }
@@ -3877,14 +3879,14 @@ combine_into_workbook <- function(...,
             if (length(meta[["by"]]) == 0){
                 wb_list <- suppressMessages(
                     format_mean_excel(meta[["mean_tab"]], meta[["mean_columns"]], meta[["style"]],
-                                      meta[["output"]], meta[["means"]], wb = wb, monitor_df = monitor_df))
+                                      meta[["output"]], meta[["means"]], wb = wb, monitor_df = monitor_df, monitor = monitor))
 
                 wb <- wb_list[[1]]
 
                 wb_list <- suppressMessages(
                     format_freq_excel(wb, table[["freq"]], meta[["variables"]], meta[["formats"]],
                                       meta[["by"]], meta[["titles"]], meta[["footnotes"]],
-                                      meta[["style"]], meta[["output"]], monitor_df = wb_list[[2]]))
+                                      meta[["style"]], meta[["output"]], monitor_df = wb_list[[2]], monitor = monitor))
 
                 wb <- wb_list[[1]]
             }
@@ -3895,7 +3897,7 @@ combine_into_workbook <- function(...,
                                     meta[["mean_columns"]], meta[["formats"]], meta[["by"]],
                                     meta[["titles"]], meta[["footnotes"]], meta[["style"]],
                                     meta[["output"]], meta[["na.rm"]], meta[["print_miss"]],
-                                    wb, monitor_df, meta[["means"]]))
+                                    wb, monitor_df, meta[["means"]], monitor = monitor))
 
                 wb <- wb_list[[1]]
             }
@@ -3909,7 +3911,7 @@ combine_into_workbook <- function(...,
         print_step("MAJOR", "Generate table of contents")
 
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Generate table of contents", "Generate table of contents")
+        monitor_df <- monitor_df |> monitor_next("Generate table of contents", "Generate table of contents", monitor = monitor)
         #---------------------------------------------------------------------#
 
         wb <- suppressMessages(
@@ -3929,7 +3931,7 @@ combine_into_workbook <- function(...,
         print_step("MAJOR", "Exporting Excel Workbook")
 
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Output tables", "Output tables")
+        monitor_df <- monitor_df |> monitor_next("Output tables", "Output tables", monitor = monitor)
         #---------------------------------------------------------------------#
 
         # Apply macros to save path and file
@@ -3982,7 +3984,7 @@ combine_into_workbook <- function(...,
     print_closing(10)
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
     monitor_df |> monitor_plot(draw_plot = monitor)
     #-------------------------------------------------------------------------#
 

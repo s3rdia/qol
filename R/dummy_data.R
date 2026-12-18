@@ -33,7 +33,7 @@ dummy_data <- function(no_obs    = 25000,
     print_start_message()
 
     #-------------------------------------------------------------------------#
-    monitor_df <- NULL |> monitor_start("Preparation")
+    monitor_df <- NULL |> monitor_start("Preparation", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MAJOR", "Generating dummy file. Computing ...")
 
@@ -56,7 +56,7 @@ dummy_data <- function(no_obs    = 25000,
     state_probs <- c(3.5, 2.2, 9.6, 0.8, 21.6, 7.6, 5.0, 13.5, 15.8, 1.2, 4.4, 3.0, 1.9, 4.9, 2.6, 2.5)
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Generate households")
+    monitor_df <- monitor_df |> monitor_next("Generate households", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MINOR", "households and states")
 
@@ -104,7 +104,7 @@ dummy_data <- function(no_obs    = 25000,
     dummy_temp[["first_person"]] <- data.table::fifelse(dummy_temp[["person_id"]] == 1, 1, 0)
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Generate weights")
+    monitor_df <- monitor_df |> monitor_next("Generate weights", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MINOR", "weights")
 
@@ -116,7 +116,7 @@ dummy_data <- function(no_obs    = 25000,
     dummy_temp[["weight_per_year"]] <- dummy_temp[["weight"]] * 5
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Generate sex")
+    monitor_df <- monitor_df |> monitor_next("Generate sex", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MINOR", "sex")
 
@@ -126,7 +126,7 @@ dummy_data <- function(no_obs    = 25000,
     dummy_temp[["sex"]] <- 1 + stats::rbinom(no_obs, 1, sex_probs[dummy_temp[["state"]]])
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Generate age")
+    monitor_df <- monitor_df |> monitor_next("Generate age", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MINOR", "age")
 
@@ -152,7 +152,7 @@ dummy_data <- function(no_obs    = 25000,
     dummy_temp[["age"]] <- data.table::fifelse(dummy_temp[["age"]] > 95,    95,                      dummy_temp[["age"]])
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Generate income")
+    monitor_df <- monitor_df |> monitor_next("Generate income", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MINOR", "income")
 
@@ -167,7 +167,7 @@ dummy_data <- function(no_obs    = 25000,
     dummy_temp[["income"]] <- data.table::fifelse(dummy_temp[["state"]] >= 11,                          dummy_temp[["income"]] * 0.7,  dummy_temp[["income"]])
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Generate expenses and balance")
+    monitor_df <- monitor_df |> monitor_next("Generate expenses and balance", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MINOR", "expenses and balance")
 
@@ -182,7 +182,7 @@ dummy_data <- function(no_obs    = 25000,
     dummy_temp[["expenses"]] <- data.table::fifelse(dummy_temp[["state"]] >= 11,                          dummy_temp[["expenses"]] * 0.7,  dummy_temp[["expenses"]])
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Generate probability")
+    monitor_df <- monitor_df |> monitor_next("Generate probability", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MINOR", "probability")
 
@@ -197,7 +197,7 @@ dummy_data <- function(no_obs    = 25000,
     dummy_temp[["probability"]] <- prob_temp |> collapse::ffirst(g = group_hh, TRA = "fill")
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Generate education")
+    monitor_df <- monitor_df |> monitor_next("Generate education", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MINOR", "education")
 
@@ -218,7 +218,7 @@ dummy_data <- function(no_obs    = 25000,
     dummy_temp[dummy_temp[["age"]] < 18, "education"] <- "low"
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Generate body height")
+    monitor_df <- monitor_df |> monitor_next("Generate body height", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MINOR", "body_height")
 
@@ -241,7 +241,7 @@ dummy_data <- function(no_obs    = 25000,
                           default = dummy_temp[["body_height"]]))
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Generate body weight")
+    monitor_df <- monitor_df |> monitor_next("Generate body weight", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MINOR", "body_weight")
 
@@ -256,7 +256,7 @@ dummy_data <- function(no_obs    = 25000,
                           default = dummy_temp[["body_weight"]]))
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Generate NUTS3")
+    monitor_df <- monitor_df |> monitor_next("Generate NUTS3", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MINOR", "NUTS2 and NUTS3")
 
@@ -297,7 +297,7 @@ dummy_data <- function(no_obs    = 25000,
 
     if (insert_na){
         #-------------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Insert NA values")
+        monitor_df <- monitor_df |> monitor_next("Insert NA values", monitor = monitor)
         #-------------------------------------------------------------------------#
         print_step("MAJOR", "Insert NA values")
 
@@ -311,7 +311,7 @@ dummy_data <- function(no_obs    = 25000,
     }
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Generate years")
+    monitor_df <- monitor_df |> monitor_next("Generate years", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MAJOR", "Expand years")
 
@@ -356,7 +356,7 @@ dummy_data <- function(no_obs    = 25000,
     dummy_temp[["number_of_persons"]] <- collapse::fmax(dummy_temp[["person_id"]], g = grp, TRA = "fill")
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Advance values")
+    monitor_df <- monitor_df |> monitor_next("Advance values", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MAJOR", "Advance values in later years")
 
@@ -379,7 +379,7 @@ dummy_data <- function(no_obs    = 25000,
         pmax(5, dummy_temp[["body_weight"]] + sample(-10:10, orig_obs, replace = TRUE))))
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Generate income classes")
+    monitor_df <- monitor_df |> monitor_next("Generate income classes", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MINOR", "income classes")
 
@@ -394,7 +394,7 @@ dummy_data <- function(no_obs    = 25000,
     dummy_temp[["income_class"]] <- data.table::fifelse(is.na(dummy_temp[["income"]]), NA, dummy_temp[["income_class"]])
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Finish")
+    monitor_df <- monitor_df |> monitor_next("Finish", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MAJOR", "Finish")
 
@@ -410,7 +410,7 @@ dummy_data <- function(no_obs    = 25000,
 
     if (wide){
         #-------------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Convert to wide format")
+        monitor_df <- monitor_df |> monitor_next("Convert to wide format", monitor = monitor)
         #-------------------------------------------------------------------------#
         print_step("MAJOR", "Convert to wide format")
 
@@ -428,7 +428,7 @@ dummy_data <- function(no_obs    = 25000,
     print_closing(5)
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
     monitor_df |> monitor_plot(draw_plot = monitor)
     #-------------------------------------------------------------------------#
 

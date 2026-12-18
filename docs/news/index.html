@@ -49,6 +49,8 @@
 <code><a href="../reference/summarise_plus.html">summarise_plus()</a></code>: Now accepts variable vectors for <code>class</code> and <code>values</code> parameters. (16.12.2026)</li>
 <li>
 <code><a href="../reference/save_load.html">load_file_multi()</a></code>: New parameter <code>reverse</code> reads in the provided files in reverse order. A <code>keep_list</code> assigned per file is reversed as well. (17.12.2026)</li>
+<li>
+<code><a href="../reference/monitor.html">monitor_start()</a></code>, <code><a href="../reference/monitor.html">monitor_end()</a></code>, <code><a href="../reference/monitor.html">monitor_next()</a></code>: New <code>monitor</code> parameter decides whether to keep track of time stamps or to skip them. (18.12.2026)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="fixed-1-3-8">Fixed<a class="anchor" aria-label="anchor" href="#fixed-1-3-8"></a></h3>
@@ -61,6 +63,9 @@
 <h3 id="optimization-1-3-8">Optimization<a class="anchor" aria-label="anchor" href="#optimization-1-3-8"></a></h3>
 <ul><li>
 <code><a href="../reference/summarise_plus.html">summarise_plus()</a></code>: The <code>mean</code> <code>statistics</code> now uses the shortcut route by pre-aggregating their additive components (<code>sum</code> and <code>freq</code>, or a per-variable valid-weight denominator for weighted means) and reducing them again on the smaller formatted table. The <code>min</code> and <code>max</code> <code>statistics</code> now also use the shortcut route. This gives a massive speed boost and reduces memory allocation to a minimum especially when using multilabel formats. (17.12.2026)</li>
+<li>Message system: Plain text messages without bracket placeholders now skip the formatting/substitution work, message token handling no longer recomputes the call stack, and suppression checks are lighter. This reduces overhead and memory allocation when many messages are produced. (18.12.2026)</li>
+<li>
+<code><a href="../reference/monitor.html">monitor_start()</a></code>, <code><a href="../reference/monitor.html">monitor_end()</a></code>, <code><a href="../reference/monitor.html">monitor_next()</a></code>: Time stamps are now only produced if the new <code>monitor</code> parameter is set to TRUE. (18.12.2026)</li>
 </ul><div class="section level4">
 <h4 id="additionally-1-3-8">Additionally<a class="anchor" aria-label="anchor" href="#additionally-1-3-8"></a></h4>
 <ul><li>Added link to <code>The Jack Of All tRades</code> to the starting message and also to the README. (16.12.2026)</li>

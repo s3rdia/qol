@@ -222,7 +222,7 @@ summarise_plus <- function(data_frame,
     print_step("GREY", "Error handling")
 
     #-------------------------------------------------------------------------#
-    monitor_df <- NULL |> monitor_start("Error handling", "Preparation")
+    monitor_df <- NULL |> monitor_start("Error handling", "Preparation", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     ###########################################################################
@@ -622,7 +622,7 @@ summarise_plus <- function(data_frame,
     ###########################################################################
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Pre compute", "Preparation")
+    monitor_df <- monitor_df |> monitor_next("Pre compute", "Preparation", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -668,7 +668,7 @@ summarise_plus <- function(data_frame,
     if (flag_shortcut){
         print_step("MAJOR", "Pre summarise")
 
-        monitor_df <- monitor_df |> monitor_end()
+        monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
         original_values <- values
         shortcut_stats  <- valid_stats
@@ -707,7 +707,7 @@ summarise_plus <- function(data_frame,
                              shortcut_stats,
                              list_of_statistics,
                              monitor_df,
-                             !flag_shortcut)
+                             !flag_shortcut, monitor = monitor)
 
         data_frame <- result_list[[1]]
         monitor_df <- result_list[[2]]
@@ -740,7 +740,7 @@ summarise_plus <- function(data_frame,
     }
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Apply formats", "Apply formats")
+    monitor_df <- monitor_df |> monitor_next("Apply formats", "Apply formats", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -785,7 +785,7 @@ summarise_plus <- function(data_frame,
                                                 flag_weight,
                                                 flag_pct = any(c("pct_group", "pct_total") %in% requested))
 
-            monitor_df <- monitor_df |> monitor_end()
+            monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
             result_list <- list(result_df, monitor_df)
 
@@ -795,7 +795,7 @@ summarise_plus <- function(data_frame,
             # Apply formats first
             result_df <- data_frame |> apply_format(formats, group_vars, convert = convert)
 
-            monitor_df <- monitor_df |> monitor_end()
+            monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
             # If there are multiple evaluation types given, every variable gets an
             # extension to it's variable name
@@ -808,7 +808,7 @@ summarise_plus <- function(data_frame,
                                  valid_stats,
                                  list_of_statistics,
                                  monitor_df,
-                                 !flag_shortcut)
+                                 !flag_shortcut, monitor = monitor)
 
             fast_pct <- FALSE
         }
@@ -826,7 +826,7 @@ summarise_plus <- function(data_frame,
                                                  weight_var,
                                                  list_of_statistics,
                                                  result_list[[2]],
-                                                 fast_pct)
+                                                 fast_pct, monitor = monitor)
 
         result_list <- compute_total_percentages(data_frame,
                                                  result_list[[1]],
@@ -836,14 +836,14 @@ summarise_plus <- function(data_frame,
                                                  weight_var,
                                                  list_of_statistics,
                                                  result_list[[2]],
-                                                 fast_pct)
+                                                 fast_pct, monitor = monitor)
 
         # Split results and monitor
         result_df  <- result_list[[1]]
         monitor_df <- result_list[[2]]
 
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_start("Clean up", "Clean up")
+        monitor_df <- monitor_df |> monitor_start("Clean up", "Clean up", monitor = monitor)
         #---------------------------------------------------------------------#
 
         #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -870,7 +870,7 @@ summarise_plus <- function(data_frame,
         if (merge_back){
             print_step("MAJOR", "Merging back")
             #-----------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next("Merge back", "Merge back")
+            monitor_df <- monitor_df |> monitor_next("Merge back", "Merge back", monitor = monitor)
             #-----------------------------------------------------------------#
 
             # Don't merge back type variables, only summarised variable
@@ -927,12 +927,12 @@ summarise_plus <- function(data_frame,
             new_group_pct <- paste0(gsub("_sum$", "", sum_columns), "_pct_group")
             new_total_pct <- paste0(gsub("_sum$", "", sum_columns), "_pct_total")
 
-            monitor_df <- monitor_df |> monitor_end()
+            monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
             total_list <- list(total_df, monitor_df)
         }
         else{
-            monitor_df <- monitor_df |> monitor_end()
+            monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
             total_list <- data_frame |>
                 collapse::fungroup() |>
@@ -943,7 +943,7 @@ summarise_plus <- function(data_frame,
                                  valid_stats,
                                  list_of_statistics,
                                  monitor_df,
-                                 !flag_shortcut)
+                                 !flag_shortcut, monitor = monitor)
 
             sum_columns   <- paste0(values, "_sum")
             new_group_pct <- paste0(values, "_pct_group")
@@ -955,7 +955,7 @@ summarise_plus <- function(data_frame,
         monitor_df <- total_list[[2]]
 
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_start("pct_group(total)", "Calc(total)")
+        monitor_df <- monitor_df |> monitor_start("pct_group(total)", "Calc(total)", monitor = monitor)
         #---------------------------------------------------------------------#
 
         #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -983,7 +983,7 @@ summarise_plus <- function(data_frame,
         }
 
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("pct_total(total)", "Calc(total)")
+        monitor_df <- monitor_df |> monitor_next("pct_total(total)", "Calc(total)", monitor = monitor)
         #---------------------------------------------------------------------#
 
         if ("pct_total" %in% statistics){
@@ -1005,7 +1005,7 @@ summarise_plus <- function(data_frame,
         # Add data frame to list to add them together at the end
         all_results[["total"]] <- total_df
 
-        monitor_df <- monitor_df |> monitor_end()
+        monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
         #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
         # If grouping variables where defined: compute every possible combination
@@ -1060,7 +1060,7 @@ summarise_plus <- function(data_frame,
                         #-----------------------------------------------------#
                         monitor_df <- monitor_df |>
                             monitor_start(paste0("Drop Combo(", paste(combination, collapse = " + "), ")"),
-                                          "Drop Combo")
+                                          "Drop Combo", monitor = monitor)
                         #-----------------------------------------------------#
 
                         # Order current combination alphabetically
@@ -1072,13 +1072,13 @@ summarise_plus <- function(data_frame,
                             next
                         }
 
-                        monitor_df <- monitor_df |> monitor_end()
+                        monitor_df <- monitor_df |> monitor_end(monitor = monitor)
                     }
 
                     #---------------------------------------------------------#
                     monitor_df <- monitor_df |>
                         monitor_start(paste0("Formats(", paste(combination, collapse = " + "), ")"),
-                                      paste0("Formats(", paste(combination, collapse = " + "), ")"))
+                                      paste0("Formats(", paste(combination, collapse = " + "), ")"), monitor = monitor)
                     #---------------------------------------------------------#
 
                     # Remove NAs from grouping variables. This has to be done individually, because
@@ -1139,7 +1139,7 @@ summarise_plus <- function(data_frame,
                                                            flag_weight,
                                                            flag_pct = any(c("pct_group", "pct_total") %in% requested))
 
-                        monitor_df <- monitor_df |> monitor_end()
+                        monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
                         group_list <- list(group_df, monitor_df)
 
@@ -1151,7 +1151,7 @@ summarise_plus <- function(data_frame,
                             collapse::fselect(combination, values, weight_var) |>
                             apply_format(formats, combination, convert = convert)
 
-                        monitor_df <- monitor_df |> monitor_end()
+                        monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
                         # If there are multiple evaluation types given, every variable gets an
                         # extension to it's variable name
@@ -1164,7 +1164,7 @@ summarise_plus <- function(data_frame,
                                              valid_stats,
                                              list_of_statistics,
                                              monitor_df,
-                                             !flag_shortcut)
+                                             !flag_shortcut, monitor = monitor)
 
                         fast_pct <- FALSE
                     }
@@ -1186,7 +1186,7 @@ summarise_plus <- function(data_frame,
                                                                               sum_columns,
                                                                               combination,
                                                                               "pct_group",
-                                                                              group_list[[2]])
+                                                                              group_list[[2]], monitor = monitor)
                             }
                             else{
                                 # If NA values should be removed, the group percentages are computed
@@ -1200,7 +1200,7 @@ summarise_plus <- function(data_frame,
                                                                         weight_var,
                                                                         list_of_statistics,
                                                                         group_list[[2]],
-                                                                        fast_pct)
+                                                                        fast_pct, monitor = monitor)
                             }
                         }
                         # Combinations of more than one variable
@@ -1218,7 +1218,7 @@ summarise_plus <- function(data_frame,
                                                                               combination,
                                                                               sum_columns,
                                                                               group_list[[2]],
-                                                                              fast_pct)
+                                                                              fast_pct, monitor = monitor)
                             }
                             else{
                                 # If NA values should be removed, the group percentages are computed
@@ -1232,7 +1232,7 @@ summarise_plus <- function(data_frame,
                                                                         weight_var,
                                                                         list_of_statistics,
                                                                         group_list[[2]],
-                                                                        fast_pct)
+                                                                        fast_pct, monitor = monitor)
                             }
                         }
                     }
@@ -1247,7 +1247,7 @@ summarise_plus <- function(data_frame,
                                                                 weight_var,
                                                                 list_of_statistics,
                                                                 group_list[[2]],
-                                                                fast_pct)
+                                                                fast_pct, monitor = monitor)
                     }
 
                     group_list <- compute_total_percentages_short(group_list[[1]],
@@ -1256,7 +1256,7 @@ summarise_plus <- function(data_frame,
                                                                   sum_columns,
                                                                   combination,
                                                                   "pct_total",
-                                                                  group_list[[2]])
+                                                                  group_list[[2]], monitor = monitor)
 
                     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
                     # Clean up
@@ -1269,7 +1269,7 @@ summarise_plus <- function(data_frame,
                     #---------------------------------------------------------#
                     monitor_df <- monitor_df |>
                         monitor_start(paste0("Finish(", paste(combination, collapse = " + "), ")"),
-                                      paste0("Finish(", paste(combination, collapse = " + "), ")"))
+                                      paste0("Finish(", paste(combination, collapse = " + "), ")"), monitor = monitor)
                     #---------------------------------------------------------#
 
                     # Every grouping variable which was not part of the current grouping
@@ -1291,7 +1291,7 @@ summarise_plus <- function(data_frame,
 
                     index <- index + 1
 
-                    monitor_df <- monitor_df |> monitor_end()
+                    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
                 }
             }
         }
@@ -1303,7 +1303,7 @@ summarise_plus <- function(data_frame,
         print_step("MAJOR", "Putting results together")
 
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_start("Clean up", "Clean up")
+        monitor_df <- monitor_df |> monitor_start("Clean up", "Clean up", monitor = monitor)
         #---------------------------------------------------------------------#
 
         # Put all computed data frames one below the other and sort the variables
@@ -1330,7 +1330,7 @@ summarise_plus <- function(data_frame,
     }
 
     #---------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_start("Clean up", "Clean up")
+    monitor_df <- monitor_df |> monitor_start("Clean up", "Clean up", monitor = monitor)
     #---------------------------------------------------------------------#
 
     # If only specific variables should be kept per statistic, clean up the additional
@@ -1607,14 +1607,15 @@ matrix_summarise <- function(data_frame,
                              statistics,
                              list_of_statistics,
                              monitor_df,
-                             flag_shortcut = TRUE){
+                             flag_shortcut = TRUE,
+                             monitor       = TRUE){
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     # Preparation
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_start("Matrix conversion", paste0("Calc(", paste(group_vars, collapse = " + "), ")"))
+    monitor_df <- monitor_df |> monitor_start("Matrix conversion", paste0("Calc(", paste(group_vars, collapse = " + "), ")"), monitor = monitor)
     #-------------------------------------------------------------------------#
 
     # Store original types of grouping variables to later reapply them.
@@ -1636,7 +1637,7 @@ matrix_summarise <- function(data_frame,
     result_df <- data.table::as.data.table(grouping[["groups"]])
     value_df  <- data_frame |> collapse::fselect(values)
 
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     # Compute statistics
@@ -1648,7 +1649,7 @@ matrix_summarise <- function(data_frame,
 
     for (single_stat in statistics){
         #-----------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_start(single_stat, paste0("Calc(", paste(group_vars, collapse = " + "), ")"))
+        monitor_df <- monitor_df |> monitor_start(single_stat, paste0("Calc(", paste(group_vars, collapse = " + "), ")"), monitor = monitor)
         #-----------------------------------------------------------------#
 
         stat_function <- list_of_statistics[[single_stat]]
@@ -1669,11 +1670,11 @@ matrix_summarise <- function(data_frame,
             result_df <- cbind(result_df, stat_result)
         }
 
-        monitor_df <- monitor_df |> monitor_end()
+        monitor_df <- monitor_df |> monitor_end(monitor = monitor)
     }
 
     #-----------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_start("Restore types", "Restore types")
+    monitor_df <- monitor_df |> monitor_start("Restore types", "Restore types", monitor = monitor)
     #-----------------------------------------------------------------#
 
     # Drop pseudo group, if no grouping variables where specified
@@ -1700,7 +1701,7 @@ matrix_summarise <- function(data_frame,
         }
     }
 
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
     list(result_df, monitor_df)
 }

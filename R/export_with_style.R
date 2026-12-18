@@ -138,7 +138,7 @@ export_with_style <- function(data_frame,
 	print_step("GREY", "Error handling")
 
     #-------------------------------------------------------------------------#
-    monitor_df <- NULL |> monitor_start("Error handling", "Error handling")
+    monitor_df <- NULL |> monitor_start("Error handling", "Error handling", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     # Apply macros to save path and file
@@ -212,7 +212,7 @@ export_with_style <- function(data_frame,
     meta <- c(mget(c("titles", "footnotes", "var_labels", "style", "column_align", "output")), "DATA")
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Excel prepare", "Format")
+    monitor_df <- monitor_df |> monitor_next("Excel prepare", "Format", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     # With the "no" output all Excel styling is skipped. Only the table and the
@@ -239,11 +239,11 @@ export_with_style <- function(data_frame,
             style    <- style_list[[2]]
         }
 
-        monitor_df <- monitor_df |> monitor_end()
+        monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
         # Style data frame for export
         wb_list <- format_df_excel(workbook, data_frame, titles, footnotes, var_labels,
-                                   style, column_align, output, monitor_df)
+                                   style, column_align, output, monitor_df, monitor = monitor)
 
         wb         <- wb_list[[1]]
         monitor_df <- wb_list[[2]]
@@ -255,7 +255,7 @@ export_with_style <- function(data_frame,
 
     if (print){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Output tables", "Output tables")
+        monitor_df <- monitor_df |> monitor_next("Output tables", "Output tables", monitor = monitor)
         #---------------------------------------------------------------------#
         print_step("MAJOR", "Output")
 
@@ -303,7 +303,7 @@ export_with_style <- function(data_frame,
     print_closing(5)
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
     monitor_df |> monitor_plot(draw_plot = monitor)
     #-------------------------------------------------------------------------#
 
@@ -346,14 +346,15 @@ format_df_excel <- function(wb,
                             style,
                             column_align,
                             output,
-                            monitor_df){
+                            monitor_df,
+                            monitor = TRUE){
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     # Add data
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_start("Excel prepare", "Format")
+    monitor_df <- monitor_df |> monitor_start("Excel prepare", "Format", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     # Get table ranges
@@ -366,7 +367,7 @@ format_df_excel <- function(wb,
 
     # Add table data and format according to style options
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Excel data", "Format")
+    monitor_df <- monitor_df |> monitor_next("Excel data", "Format", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MAJOR", "Writing data to workbook")
 
@@ -382,7 +383,7 @@ format_df_excel <- function(wb,
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Excel titles/footnotes", "Format")
+    monitor_df <- monitor_df |> monitor_next("Excel titles/footnotes", "Format", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MAJOR", "Formatting data")
     print_step("MINOR", "Format titles and footnotes")
@@ -396,7 +397,7 @@ format_df_excel <- function(wb,
     # excel output.
     if (output == "excel"){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Excel widths/heights", "Format")
+        monitor_df <- monitor_df |> monitor_next("Excel widths/heights", "Format", monitor = monitor)
         #---------------------------------------------------------------------#
         print_step("MINOR", "Adjust row heights and column widths")
 
@@ -411,7 +412,7 @@ format_df_excel <- function(wb,
             handle_header_table_dim(df_ranges, style)
 
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Excel cell styles", "Format")
+        monitor_df <- monitor_df |> monitor_next("Excel cell styles", "Format", monitor = monitor)
         #---------------------------------------------------------------------#
         print_step("MINOR", "Add cell styles")
 
@@ -420,7 +421,7 @@ format_df_excel <- function(wb,
         # Fill all cells with background color
         if (style[["background_color"]] != ""){
             #-----------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next("Excel background", "Format")
+            monitor_df <- monitor_df |> monitor_next("Excel background", "Format", monitor = monitor)
             #-----------------------------------------------------------------#
             print_step("MINOR", "Fill background")
 
@@ -452,7 +453,7 @@ format_df_excel <- function(wb,
         # Apply number formats
         if (df_ranges[["num_format.length"]] > 0){
             #-----------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next("Excel number formats", "Format")
+            monitor_df <- monitor_df |> monitor_next("Excel number formats", "Format", monitor = monitor)
             #-----------------------------------------------------------------#
             print_step("MINOR", "Format numbers")
 
@@ -468,7 +469,7 @@ format_df_excel <- function(wb,
         # Draw inner table cells as heat map with conditional formatting
         if (style[["as_heatmap"]]){
             #-----------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next("Excel format heatmap", "Format")
+            monitor_df <- monitor_df |> monitor_next("Excel format heatmap", "Format", monitor = monitor)
             #-----------------------------------------------------------------#
             print_step("MINOR", "Add heatmap")
 
@@ -510,7 +511,7 @@ format_df_excel <- function(wb,
         wb$add_named_region(dims = df_ranges[["footnote_range"]], name = "footnotes", local_sheet = TRUE)
     }
 
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
     # Return workbook
     list(wb, monitor_df)

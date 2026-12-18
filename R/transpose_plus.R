@@ -220,7 +220,7 @@ transpose_plus <- function(data_frame,
     print_step("GREY", "Error handling")
 
     #-------------------------------------------------------------------------#
-    monitor_df <- NULL |> monitor_start("Error handling", "Preparation")
+    monitor_df <- NULL |> monitor_start("Error handling", "Preparation", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     ###########################################################################
@@ -593,7 +593,7 @@ transpose_plus <- function(data_frame,
     ###########################################################################
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Preparation", "Preparation")
+    monitor_df <- monitor_df |> monitor_next("Preparation", "Preparation", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     # Determine transposition method - only necessary for long to wide
@@ -618,7 +618,7 @@ transpose_plus <- function(data_frame,
 
         if (summarise || (!pre_summed && !is.null(formats))){
             #-----------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next("Summarise", "Long to wide")
+            monitor_df <- monitor_df |> monitor_next("Summarise", "Long to wide", monitor = monitor)
             #-----------------------------------------------------------------#
             print_step("MAJOR", "Summarising data")
 
@@ -724,7 +724,7 @@ transpose_plus <- function(data_frame,
         }
 
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Transpose", "Long to wide")
+        monitor_df <- monitor_df |> monitor_next("Transpose", "Long to wide", monitor = monitor)
         #---------------------------------------------------------------------#
 
         combined_df <- NULL
@@ -841,7 +841,7 @@ transpose_plus <- function(data_frame,
         # Each given list entry will be transposed sequentially
         for (i in seq_along(pivot)){
             #-----------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next("Transpose", "Wide to long")
+            monitor_df <- monitor_df |> monitor_next("Transpose", "Wide to long", monitor = monitor)
             #-----------------------------------------------------------------#
             variable <- names(pivot)[i]
 
@@ -903,7 +903,7 @@ transpose_plus <- function(data_frame,
             # different variables and would otherwise lose all their observations.
             if (!is.null(formats) && variable %in% names(formats) && i == match(variable, names(pivot))){
                 #-------------------------------------------------------------#
-                monitor_df <- monitor_df |> monitor_next("Summarise", "Wide to long")
+                monitor_df <- monitor_df |> monitor_next("Summarise", "Wide to long", monitor = monitor)
                 #-------------------------------------------------------------#
 
                 # Set up new group vars for summarise. This also could be done with a
@@ -1007,7 +1007,7 @@ transpose_plus <- function(data_frame,
     print_closing()
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
     monitor_df |> monitor_plot(draw_plot = monitor)
     #-------------------------------------------------------------------------#
 

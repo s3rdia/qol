@@ -196,13 +196,12 @@ frequencies <- function(data_frame,
                         print_miss     = .qol_options[["print_miss"]],
                         print          = .qol_options[["print"]],
                         monitor        = .qol_options[["monitor"]]){
-
     # Measure the time
     print_start_message()
 	print_step("GREY", "Error handling")
 
     #-------------------------------------------------------------------------#
-    monitor_df <- NULL |> monitor_start("Error handling", "Preparation")
+    monitor_df <- NULL |> monitor_start("Error handling", "Preparation", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     ###########################################################################
@@ -330,7 +329,7 @@ frequencies <- function(data_frame,
     ###########################################################################
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Mean summary", "Summary")
+    monitor_df <- monitor_df |> monitor_next("Mean summary", "Summary", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MAJOR", "Computing stats.")
 
@@ -422,7 +421,7 @@ frequencies <- function(data_frame,
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Freq summary", "Summary")
+    monitor_df <- monitor_df |> monitor_next("Freq summary", "Summary", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     data_frame[["var"]] <- 1
@@ -493,7 +492,7 @@ frequencies <- function(data_frame,
 
     if (output %in% c("console", "text")){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Format tables", "Format tables")
+        monitor_df <- monitor_df |> monitor_next("Format tables", "Format tables", monitor = monitor)
         #---------------------------------------------------------------------#
 
         wb <- NULL
@@ -524,14 +523,14 @@ frequencies <- function(data_frame,
 
         meta[["style"]] <- style
 
-        monitor_df <- monitor_df |> monitor_end()
+        monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
         # In case no by variables are provided
         if (length(by) == 0){
             wb_list <- format_mean_excel(mean_tab, mean_columns, style, output, means, wb = wb,
-                                         monitor_df = monitor_df)
+                                         monitor_df = monitor_df, monitor = monitor)
             wb_list <- format_freq_excel(wb_list[[1]], freq_tab, variables, formats,
-                                         by, titles, footnotes, style, output, monitor_df = wb_list[[2]])
+                                         by, titles, footnotes, style, output, monitor_df = wb_list[[2]], monitor = monitor)
 
             wb         <- wb_list[[1]]
             monitor_df <- wb_list[[2]]
@@ -540,7 +539,7 @@ frequencies <- function(data_frame,
         else{
             wb_list <- format_by_excel(mean_tab, freq_tab, variables, mean_columns,
                                        formats, by, titles, footnotes, style, output,
-                                       na.rm, print_miss, wb, monitor_df, means)
+                                       na.rm, print_miss, wb, monitor_df, means, monitor = monitor)
 
             wb         <- wb_list[[1]]
             monitor_df <- wb_list[[2]]
@@ -556,7 +555,7 @@ frequencies <- function(data_frame,
 
     if (print){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Output tables", "Output tables")
+        monitor_df <- monitor_df |> monitor_next("Output tables", "Output tables", monitor = monitor)
         #---------------------------------------------------------------------#
 
         if (output %in% c("console")){
@@ -634,7 +633,7 @@ frequencies <- function(data_frame,
         print_closing()
     }
 
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
     monitor_df |> monitor_plot(draw_plot = monitor)
 
     invisible(structure(list("mean"     = mean_tab,
@@ -899,13 +898,14 @@ format_mean_excel <- function(mean_tab,
                               means,
                               wb    = NULL,
                               index = NULL,
-                              monitor_df){
+                              monitor_df,
+                              monitor = TRUE){
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_start("Excel prepare (mean)", "Format mean")
+    monitor_df <- monitor_df |> monitor_start("Excel prepare (mean)", "Format mean", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     if (is.null(mean_tab) || !means || collapse::fnrow(mean_tab) == 0){
-        monitor_df <- monitor_df |> monitor_end()
+        monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
         return(list(wb, monitor_df))
     }
@@ -943,7 +943,7 @@ format_mean_excel <- function(mean_tab,
 
     # Add table data and format according to style options
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Excel data (mean)", "Format mean")
+    monitor_df <- monitor_df |> monitor_next("Excel data (mean)", "Format mean", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     wb$add_data(x          = mean_tab,
@@ -956,7 +956,7 @@ format_mean_excel <- function(mean_tab,
     # excel output.
     if (output == "excel"){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Excel widths/heights (mean)", "Format mean")
+        monitor_df <- monitor_df |> monitor_next("Excel widths/heights (mean)", "Format mean", monitor = monitor)
         #---------------------------------------------------------------------#
 
         column_width <- style[["column_widths"]]
@@ -996,7 +996,7 @@ format_mean_excel <- function(mean_tab,
         # Fill all cells with background color
         if (style[["background_color"]] != ""){
             #-----------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next("Excel background", "Format")
+            monitor_df <- monitor_df |> monitor_next("Excel background", "Format", monitor = monitor)
             #-----------------------------------------------------------------#
 
             wb$add_fill(color = openxlsx2::wb_color(style[["background_color"]]))
@@ -1004,7 +1004,7 @@ format_mean_excel <- function(mean_tab,
         }
 
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Excel cell styles (mean)", "Format mean")
+        monitor_df <- monitor_df |> monitor_next("Excel cell styles (mean)", "Format mean", monitor = monitor)
         #---------------------------------------------------------------------#
         wb <- wb |> handle_cell_styles(mean_ranges, style)
 
@@ -1025,7 +1025,7 @@ format_mean_excel <- function(mean_tab,
     }
 
     # Return workbook
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
     list(wb, monitor_df)
 }
@@ -1316,14 +1316,15 @@ format_freq_excel <- function(wb,
                               output,
                               by_info = NULL,
                               index   = NULL,
-                              monitor_df){
+                              monitor_df,
+                              monitor = TRUE){
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     # Generate a separate frequency table for each variable
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     for (variable in variables){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_start("Excel prepare (freq)", "Format freq")
+        monitor_df <- monitor_df |> monitor_start("Excel prepare (freq)", "Format freq", monitor = monitor)
         #---------------------------------------------------------------------#
         if (is.null(by_info)){ print_step("MINOR", "[variable]: Build header", variable = variable) }
 
@@ -1401,7 +1402,7 @@ format_freq_excel <- function(wb,
         #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next("Excel titles/footnotes (freq)", "Format freq")
+        monitor_df <- monitor_df |> monitor_next("Excel titles/footnotes (freq)", "Format freq", monitor = monitor)
         #---------------------------------------------------------------------#
         if (is.null(by_info)){ print_step("MINOR", "[variable]: Format titles and footnotes", variable = variable) }
 
@@ -1412,7 +1413,7 @@ format_freq_excel <- function(wb,
         # Add table data and format according to style options
         if (is.null(by_info)){ print_step("MINOR", "[variable]: Insert data", variable = variable) }
 
-        monitor_df <- monitor_df |> monitor_next("Excel data (freq)", "Format freq")
+        monitor_df <- monitor_df |> monitor_next("Excel data (freq)", "Format freq", monitor = monitor)
 
         wb$add_data(x          = var_tab,
                     start_col  = style[["start_column"]],
@@ -1424,7 +1425,7 @@ format_freq_excel <- function(wb,
         # excel output.
         if (output == "excel"){
             #-----------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next("Excel widths/heights (freq)", "Format freq")
+            monitor_df <- monitor_df |> monitor_next("Excel widths/heights (freq)", "Format freq", monitor = monitor)
             #-----------------------------------------------------------------#
             if (is.null(by_info)){ print_step("MINOR", "[variable]: Adjust row heights and column widths", variable = variable) }
 
@@ -1441,7 +1442,7 @@ format_freq_excel <- function(wb,
             # Fill all cells with background color
             if (style[["background_color"]] != ""){
                 #-----------------------------------------------------------------#
-                monitor_df <- monitor_df |> monitor_next("Excel background", "Format")
+                monitor_df <- monitor_df |> monitor_next("Excel background", "Format", monitor = monitor)
                 #-----------------------------------------------------------------#
                 if (is.null(by_info)){ print_step("MINOR", "[variable]: Fill background", variable = variable) }
 
@@ -1458,7 +1459,7 @@ format_freq_excel <- function(wb,
             }
 
             #-----------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next("Excel cell styles (freq)", "Format freq")
+            monitor_df <- monitor_df |> monitor_next("Excel cell styles (freq)", "Format freq", monitor = monitor)
             #-----------------------------------------------------------------#
             if (is.null(by_info)){ print_step("MINOR", "[variable]: Add cell styles", variable = variable) }
 
@@ -1483,7 +1484,7 @@ format_freq_excel <- function(wb,
             # Draw inner table cells as heat map with conditional formatting
             if (style[["as_heatmap"]]){
                 #-----------------------------------------------------------------#
-                monitor_df <- monitor_df |> monitor_next("Excel format heatmap", "Format")
+                monitor_df <- monitor_df |> monitor_next("Excel format heatmap", "Format", monitor = monitor)
                 #-----------------------------------------------------------------#
                 if (is.null(by_info)){ print_step("MINOR", "[variable]: Add heatmap", variable = variable) }
 
@@ -1524,7 +1525,7 @@ format_freq_excel <- function(wb,
         }
     }
 
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
     # Return workbook
     list(wb, monitor_df)
@@ -1741,9 +1742,10 @@ format_by_excel <- function(mean_tab,
                             print_miss,
                             wb,
                             monitor_df,
-                            means){
+                            means,
+                            monitor = TRUE){
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_start("Excel prepare (by)", "Format by")
+    monitor_df <- monitor_df |> monitor_start("Excel prepare (by)", "Format by", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     # Print message if multilabels are applied
@@ -1763,7 +1765,7 @@ format_by_excel <- function(mean_tab,
 
     for (by_var in by){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next(paste0("Excel prepare (", by_var, ")"), "Format by")
+        monitor_df <- monitor_df |> monitor_next(paste0("Excel prepare (", by_var, ")"), "Format by", monitor = monitor)
         #---------------------------------------------------------------------#
 
         # Absolute sheet indices of the first value's frequency sheets in the
@@ -1812,7 +1814,7 @@ format_by_excel <- function(mean_tab,
             if (!is.na(value)){
                 if (means){
                     #---------------------------------------------------------#
-                    monitor_df <- monitor_df |> monitor_next(paste0("Excel mean (", by_var, "_", value, ")"), "Format by")
+                    monitor_df <- monitor_df |> monitor_next(paste0("Excel mean (", by_var, "_", value, ")"), "Format by", monitor = monitor)
                     #---------------------------------------------------------#
 
                     mean_temp <- mean_by |>
@@ -1841,7 +1843,7 @@ format_by_excel <- function(mean_tab,
                                              means,
                                              wb,
                                              index,
-                                             NULL)
+                                             NULL, monitor = monitor)
 
                 wb_list[[1]]$add_data(x         = by_info,
                                       start_col = style[["start_column"]] + 8,
@@ -1853,7 +1855,7 @@ format_by_excel <- function(mean_tab,
             }
 
             #-----------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next(paste0("Excel freq (", by_var, "_", value, ")"), "Format by")
+            monitor_df <- monitor_df |> monitor_next(paste0("Excel freq (", by_var, "_", value, ")"), "Format by", monitor = monitor)
             #-----------------------------------------------------------------#
 
             # Replace by info in the titles
@@ -1892,7 +1894,7 @@ format_by_excel <- function(mean_tab,
                                              output,
                                              by_info,
                                              index,
-                                             NULL)
+                                             NULL, monitor = monitor)
 
                 # Remember the frequency sheets of the first value in this series
                 n_sheets <- length(wb_list[[1]]$get_sheet_names())
@@ -1913,7 +1915,7 @@ format_by_excel <- function(mean_tab,
                                              "excel_nostyle",
                                              by_info,
                                              index,
-                                             NULL)
+                                             NULL, monitor = monitor)
 
                 # Clone the style from the corresponding sheets of the first value
                 # in the current by series.
@@ -1933,7 +1935,7 @@ format_by_excel <- function(mean_tab,
     }
 
     #-----------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Order sheets", "Format by")
+    monitor_df <- monitor_df |> monitor_next("Order sheets", "Format by", monitor = monitor)
     #-----------------------------------------------------------------#
 
     # Generate a data frame consisting of the sheet names and their indexes
@@ -1951,7 +1953,7 @@ format_by_excel <- function(mean_tab,
     sort_sheets_df |> data.table::setorderv("var_order")
     wb$set_order(sort_sheets_df[["order"]])
 
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
 
     # Return workbook
     list(wb, monitor_df)

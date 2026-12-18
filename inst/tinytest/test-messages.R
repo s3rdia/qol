@@ -190,4 +190,41 @@ expect_message(print_stack_as_messages("NEUTRAL"), "These are variables: var1, v
 # Get message stack as data frame
 expect_inherits(get_message_stack(as_data_frame = TRUE), "data.frame", info = "Get message stack as data frame")
 
+
+# convert_square_brackets leaves plain text unchanged
+expect_equal(qol:::convert_square_brackets("Plain text without brackets"),
+             "Plain text without brackets",
+             info = "convert_square_brackets leaves plain text unchanged")
+
+
+# convert_square_brackets resolves brackets
+expect_equal(qol:::convert_square_brackets("Variable [?is a/are] variable[?s]: [vars].", vars = c("a", "b")),
+             "Variable are variables: a, b.",
+             info = "convert_square_brackets resolves brackets")
+
+
+# convert_square_brackets resolves curly-brace placeholders
+expect_equal(qol:::convert_square_brackets("Some <{vector}> variables are provided more than once.", vector = "class"),
+             "Some <class> variables are provided more than once.",
+             info = "convert_square_brackets resolves curly-brace placeholders")
+
+
+# No-print mode keeps resolved messages and replayable stack
+set_no_print(TRUE)
+
+test_func <- function(){
+    print_start_message()
+    print_message("NOTE", "No print note [name].", name = "x")
+    print_step("MAJOR", "No print step [name].", name = "x")
+    print_closing()
+}
+
+test_func()
+
+expect_message(print_stack_as_messages("NOTE"),  "No print note x.", info = "No-print mode keeps resolved messages and replayable stack")
+expect_message(print_stack_as_messages("MAJOR"), "No print step x.", info = "No-print mode keeps resolved messages and replayable stack")
+
+
+set_no_print(FALSE)
+
 set_no_color(FALSE)

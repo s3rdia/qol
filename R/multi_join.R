@@ -130,7 +130,7 @@ multi_join <- function(data_frames,
     print_step("GREY", "Error handling")
 
     #-------------------------------------------------------------------------#
-    monitor_df <- NULL |> monitor_start("Error handling", "Preparation")
+    monitor_df <- NULL |> monitor_start("Error handling", "Preparation", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     # Check if a valid list of data frames is given
@@ -404,7 +404,7 @@ multi_join <- function(data_frames,
     # Start the actual joining
     for (i in seq_along(data_frames)){
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next(paste0("Join ", i - 1), "Join")
+        monitor_df <- monitor_df |> monitor_next(paste0("Join ", i - 1), "Join", monitor = monitor)
         #---------------------------------------------------------------------#
 
         # Skip first data frame, because it is not joined on itself
@@ -520,7 +520,7 @@ multi_join <- function(data_frames,
         #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
         #---------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next(paste0("Subset ", i - 1), "Join")
+        monitor_df <- monitor_df |> monitor_next(paste0("Subset ", i - 1), "Join", monitor = monitor)
         #---------------------------------------------------------------------#
 
         if (tolower(join_method) == "left"){
@@ -563,7 +563,7 @@ multi_join <- function(data_frames,
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Finish join ", "Join")
+    monitor_df <- monitor_df |> monitor_next("Finish join ", "Join", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     # Drop indicator of base data frame
@@ -579,7 +579,7 @@ multi_join <- function(data_frames,
     print_closing()
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
     monitor_df |> monitor_plot(draw_plot = monitor)
     #-------------------------------------------------------------------------#
 

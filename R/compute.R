@@ -95,7 +95,7 @@ compute. <- function(data_frame,
     print_start_message()
 
     #-------------------------------------------------------------------------#
-    monitor_df <- NULL |> monitor_start("Get do_if() condition", "do_if()")
+    monitor_df <- NULL |> monitor_start("Get do_if() condition", "do_if()", monitor = monitor)
     #-------------------------------------------------------------------------#
     parent_env  <- parent.frame()
     assignments <- as.list(substitute(list(...)))[-1]
@@ -241,7 +241,7 @@ compute. <- function(data_frame,
         # If no vector was passed then evaluate as normal.
         if (!any(used_variables %in% names(content_list))){
             #-------------------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next(paste0(variable, " = ", calc_text), "Non vector")
+            monitor_df <- monitor_df |> monitor_next(paste0(variable, " = ", calc_text), "Non vector", monitor = monitor)
             #-------------------------------------------------------------------------#
             if (is.null(condition_label)){
                 print_step("MINOR", "[var] = [calc]", var = variable, calc = calc_text)
@@ -339,7 +339,7 @@ compute. <- function(data_frame,
         # vector the same elements are used simultaneously one after another.
         else{
             #-------------------------------------------------------------------------#
-            monitor_df <- monitor_df |> monitor_next(paste0(variable, " = ", calc_text), "Vector based")
+            monitor_df <- monitor_df |> monitor_next(paste0(variable, " = ", calc_text), "Vector based", monitor = monitor)
             #-------------------------------------------------------------------------#
 
             call_list <- list()
@@ -520,7 +520,7 @@ compute. <- function(data_frame,
     }
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_next("Add variables", "Vector based")
+    monitor_df <- monitor_df |> monitor_next("Add variables", "Vector based", monitor = monitor)
     #-------------------------------------------------------------------------#
     print_step("MAJOR", "Add variables to data frame")
 
@@ -532,7 +532,7 @@ compute. <- function(data_frame,
     }
 
     #-------------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
     monitor_df |> monitor_plot(draw_plot = monitor)
     #-------------------------------------------------------------------------#
 

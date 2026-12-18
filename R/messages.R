@@ -748,6 +748,52 @@ print_step <- function(type,
                        always_print = FALSE,
                        utf8         = .qol_messages[["format"]][["utf8"]],
                        no_color     = .qol_messages[["no_color"]]){
+    # Nothing is printed when no print is active. Keep a light stack entry so
+    # collected messages can still be replayed afterwards, but skip the
+    # expensive call stack bookkeeping.
+    if (is_no_print_active()){
+        # Check for message suppression without deparsing the whole call stack
+        suppressed <- !always_print && any(vapply(sys.calls(), function(call){
+            is.call(call) && is.name(call[[1]]) &&
+                as.character(call[[1]]) %in% c("suppressMessages", "suppressPackageStartupMessages",
+                                              "suppressWarnings")
+        }, logical(1)))
+
+        # Suppressed messages keep the unresolved raw text, just like the normal path
+        if (suppressed){
+            text <- paste(text, collapse = " ")
+        }
+        else{
+            text <- print_to_console(type     = type,
+                                     text     = text,
+                                     ...,
+                                     utf8     = utf8,
+                                     no_color = no_color,
+                                     new_line = FALSE)
+        }
+
+        stack <- .qol_messages[["stack"]]
+
+        # Keep the stack bounded, since it is not reset by the execution token here
+        if (length(stack) >= 100){
+            stack <- stack[-1]
+        }
+
+        .qol_messages[["stack"]] <- c(stack, list(
+            list(type       = toupper(if (is.list(type)) type[["type"]] else type),
+                 text       = text,
+                 suppressed = suppressed,
+                 new_line   = FALSE,
+                 print_time = TRUE,
+                 in_place   = in_place,
+                 depth      = 0,
+                 caller     = "",
+                 call_stack = character(),
+                 time       = Sys.time())))
+
+        return(invisible(text))
+    }
+
     suppressed <- FALSE
 
     # Identify which function called the message
@@ -1089,6 +1135,11 @@ print_stack_as_messages <- function(type = NULL){
 #'
 #' @export
 convert_square_brackets <- function(text, ...){
+    # Fast path: nothing to convert
+    if (!any(grepl("[", text, fixed = TRUE)) && !any(grepl("{", text, fixed = TRUE))){
+        return(invisible(text))
+    }
+
     arguments <- list(...)
     env       <- parent.frame()
 
@@ -1361,10 +1412,14 @@ message_stack_needs_reset <- function(){
 is_message_suppressed <- function(sys_calls){
     targets <- c("suppressMessages", "suppressPackageStartupMessages", "suppressWarnings")
 
-    # Vectorized substring check across all calls and all targets
-    any(outer(sys_calls, targets, Vectorize(function(call, pattern){
-        grepl(pattern, call, fixed = TRUE)
-        })))
+    # Check calls for suppression functions
+    for (target in targets){
+        if (any(grepl(target, sys_calls, fixed = TRUE))){
+            return(TRUE)
+        }
+    }
+
+    FALSE
 }
 
 
@@ -1467,9 +1522,6 @@ get_execution_token <- function(depth, sys_calls){
     # Only get the execution token, if the nesting is not too deep. Otherwise this
     # will become very resource heavy.
     if (depth < 20){
-        # Get the condensed call stack
-        sys_calls <- get_condensed_sys_calls()
-
         # If there is nothing left, the function was called from the global environment
         if (length(sys_calls) == 0){
             return("global")
@@ -1742,7 +1794,7 @@ get_condensed_sys_calls <- function(){
         if (function_name %in% c("withCallingHandlers", "get_execution_token", "(",
                                  "tryCatch", "doTryCatch", "eval", "source", "local",
                                  "test_package", "test_single_file", "tinytest", "testthat",
-                                 "rlang", "run_test_dir", "run_test_dir",
+                                 "rlang", "run_test_dir",
                                  "run_test_file", "lapply", "FUN", "is_message_suppressed",
                                  "get_condensed_sys_calls")){
             return(FALSE)
@@ -1750,7 +1802,7 @@ get_condensed_sys_calls <- function(){
 
         prefixes <- c("print_", "::", "run_pkg_hook", "[[", "expect_")
 
-        if (any(outer(function_name, prefixes, startsWith))){
+        if (any(startsWith(function_name, prefixes))){
             return(FALSE)
         }
 

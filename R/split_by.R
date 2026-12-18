@@ -111,7 +111,7 @@ split_by <- function(data_frame,
     data_frame <- strip_qol_attributes(data_frame)
 
     #-------------------------------------------------------------------------#
-    monitor_df <- NULL |> monitor_start("Preparation", "Preparation")
+    monitor_df <- NULL |> monitor_start("Preparation", "Preparation", monitor = monitor)
     #-------------------------------------------------------------------------#
 
     # Arguments which only consist of characters, symbols and vectors are converted
@@ -160,7 +160,7 @@ split_by <- function(data_frame,
 
     if (length(formats_list) > 0){
         #-------------------------------------------------------------------------#
-        monitor_df <- NULL |> monitor_start("Applying formats", "Formats")
+        monitor_df <- NULL |> monitor_start("Applying formats", "Formats", monitor = monitor)
         #-------------------------------------------------------------------------#
 
         data_frame <- suppressMessages(do.call(recode_multi, c(list(data_frame), formats_list, list(convert = FALSE))))
@@ -168,7 +168,7 @@ split_by <- function(data_frame,
 
     for (condition in conditions){
         #-------------------------------------------------------------------------#
-        monitor_df <- monitor_df |> monitor_next(paste(deparse(condition), collapse = " "), "Condition")
+        monitor_df <- monitor_df |> monitor_next(paste(deparse(condition), collapse = " "), "Condition", monitor = monitor)
         #-------------------------------------------------------------------------#
 
         # Split by value if a single variable name is provided
@@ -225,7 +225,7 @@ split_by <- function(data_frame,
     print_closing()
 
     #---------------------------------------------------------------------#
-    monitor_df <- monitor_df |> monitor_end()
+    monitor_df <- monitor_df |> monitor_end(monitor = monitor)
     monitor_df |> monitor_plot(draw_plot = monitor)
     #---------------------------------------------------------------------#
 
