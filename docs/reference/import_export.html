@@ -88,7 +88,8 @@ to a single xlsx file with multiple sheets.</p>
 <span>  <span class="va">outfile</span>,</span>
 <span>  separator <span class="op">=</span> <span class="st">";"</span>,</span>
 <span>  decimal <span class="op">=</span> <span class="st">","</span>,</span>
-<span>  var_names <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  var_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  header <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">export_multi</span><span class="op">(</span></span>
@@ -97,7 +98,8 @@ to a single xlsx file with multiple sheets.</p>
 <span>  into_sheets <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  separator <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  decimal <span class="op">=</span> <span class="st">","</span>,</span>
-<span>  var_names <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  var_names <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  header <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -146,6 +148,14 @@ them. If FALSE, returns all data frames in a list.</p></dd>
 
 <dt id="arg-outfile">outfile<a class="anchor" aria-label="anchor" href="#arg-outfile"></a></dt>
 <dd><p>Full file path with extension. Allowed extensions are ".csv", ".txt" and ".xlsx".</p></dd>
+
+
+<dt id="arg-header">header<a class="anchor" aria-label="anchor" href="#arg-header"></a></dt>
+<dd><p>Optional character string/vector to prepend to CSV/TXT exports. A
+character vector is written as multiple lines. Headers are ignored for XLSX exports.
+In <code>export_multi()</code> a list of headers can be supplied, one per exported file. If
+fewer headers than files are provided, the last header is reused for the remaining
+files. Macro variables are resolved before export.</p></dd>
 
 
 <dt id="arg-out-path">out_path<a class="anchor" aria-label="anchor" href="#arg-out-path"></a></dt>

@@ -204,8 +204,28 @@ discrete_format <- function(...,
     unwrap_grouping <- function(index){
         values <- list_of_groupings[[index]]
 
+        # If this entry is not flagged for copying, reuse its existing label as-is
+        if (!copy_entries[[index]]){
+            label <- labels[[index]]
+        }
+        else{
+            label <- as.character(values)
+
+            # Zero-pad integer-like strings so copied ranges keep a uniform character width
+            if (as_character && length(label) > 0 && !any(grepl("[.eE]", label))){
+                numeric_label <- suppressWarnings(as.numeric(label))
+
+                # Only pad if every value is a finite whole number
+                if (all(is.finite(numeric_label) & (numeric_label %% 1 == 0))){
+                    # Use the widest trimmed string as the target padding width
+                    width <- max(nchar(trimws(label)))
+                    label <- sprintf("%0*d", width, as.integer(numeric_label))
+                }
+            }
+        }
+
         data.table::data.table(value = values,
-                               label = if (copy_entries[[index]]) as.character(values) else labels[[index]])
+                               label = label)
     }
 
     unwrap_all_groupings <- lapply(seq_along(list_of_groupings), unwrap_grouping)

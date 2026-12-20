@@ -46,7 +46,8 @@ export_data(
   outfile,
   separator = ";",
   decimal = ",",
-  var_names = TRUE
+  var_names = TRUE,
+  header = NULL
 )
 
 export_multi(
@@ -55,7 +56,8 @@ export_multi(
   into_sheets = TRUE,
   separator = NULL,
   decimal = ",",
-  var_names = TRUE
+  var_names = TRUE,
+  header = NULL
 )
 ```
 
@@ -108,6 +110,15 @@ export_multi(
 
   Full file path with extension. Allowed extensions are ".csv", ".txt"
   and ".xlsx".
+
+- header:
+
+  Optional character string/vector to prepend to CSV/TXT exports. A
+  character vector is written as multiple lines. Headers are ignored for
+  XLSX exports. In `export_multi()` a list of headers can be supplied,
+  one per exported file. If fewer headers than files are provided, the
+  last header is reused for the remaining files. Macro variables are
+  resolved before export.
 
 - out_path:
 

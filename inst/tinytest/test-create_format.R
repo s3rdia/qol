@@ -31,13 +31,29 @@ expect_equal(ncol(sex.), 2, info = "Create discrete multilabel")
 
 # .copy keyword sets original values as labels
 copy. <- discrete_format(
-    "under 15"     = 0:14,
+    "under 15"     = 00:14,
     ".copy"        = 15:16,
     "17 and older" = 17:18,
     ".copy"        = 19:20)
 
 expect_equal(copy.[["label"]], c(rep("under 15", 15), "15", "16", rep("17 and older", 2), "19", "20"),
              info = ".copy keyword sets original values as labels")
+
+
+# .copy with as_character preserves leading zeros in copied ranges
+numbers. <- discrete_format(
+    ".copy"      = 01:16,
+    as_character = TRUE)
+
+expect_equal(numbers.[["label"]], c("01", "02", "03", "04", "05", "06", "07", "08", "09", as.character(10:16)),
+             info = ".copy with as_character preserves leading zeros in copied ranges")
+
+numbers. <- discrete_format(
+    ".copy"      = 1:3,
+    as_character = TRUE)
+
+expect_equal(numbers.[["label"]], c("1", "2", "3"),
+             info = ".copy with as_character preserves leading zeros in copied ranges")
 
 
 # .total keyword in discrete formats is resolved into all possible variable values

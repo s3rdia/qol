@@ -944,15 +944,22 @@ is_user_environment <- function(environment){
 #'
 #' @noRd
 symbol_is_data_frame_column <- function(symbol, value){
-    for (i in seq_len(sys.nframe())){
-        frame <- sys.frame(i)
+    # Grab the whole stack once instead of querying each frame separately.
+    frames <- sys.frames()
+
+    check_data_frame <- function(candidate){
+        inherits(candidate, "data.frame") &&
+            symbol %in% names(candidate) &&
+            identical(value, candidate[[symbol]])
+    }
+
+    for (i in seq_along(frames)){
+        frame <- frames[[i]]
 
         # Data frames used as evaluation environments (e.g. inside compute.())
         # are part of the calling stack directly. In this case the columns can
         # be compared without having to force any bindings.
-        if (inherits(frame, "data.frame") &&
-            symbol %in% names(frame) &&
-            identical(value, frame[[symbol]])){
+        if (check_data_frame(frame)){
             return(TRUE)
         }
 
@@ -971,15 +978,15 @@ symbol_is_data_frame_column <- function(symbol, value){
             NULL
         }
 
+        bindings <- ls(frame, all.names = TRUE)
+
         # Only force bindings which are not unforced argument promises of the
         # current frame
-        for (binding in setdiff(ls(frame, all.names = TRUE), skippable)){
+        for (binding in bindings[!bindings %in% skippable]){
             candidate <- tryCatch(get0(binding, envir = frame, inherits = FALSE),
                                   error = function(e) NULL)
 
-            if (inherits(candidate, "data.frame") &&
-                symbol %in% names(candidate) &&
-                identical(value, candidate[[symbol]])){
+            if (check_data_frame(candidate)){
                 return(TRUE)
             }
         }
@@ -988,13 +995,11 @@ symbol_is_data_frame_column <- function(symbol, value){
         # "data_frame" argument of compute.()) normally ends up in "skippable"
         # because its name matches a formal argument name, although it is
         # already fully evaluated at that point.
-        if ("data_frame" %in% ls(frame, all.names = TRUE)){
+        if ("data_frame" %in% bindings){
             data_frame_binding <- tryCatch(get0("data_frame", envir = frame, inherits = FALSE),
                                            error = function(e) NULL)
 
-            if (inherits(data_frame_binding, "data.frame") &&
-                symbol %in% names(data_frame_binding) &&
-                identical(value, data_frame_binding[[symbol]])){
+            if (check_data_frame(data_frame_binding)){
                 return(TRUE)
             }
         }

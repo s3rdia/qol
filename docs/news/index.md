@@ -21,6 +21,17 @@
   [`monitor_next()`](https://s3rdia.github.io/qol/reference/monitor.md):
   New `monitor` parameter decides whether to keep track of time stamps
   or to skip them. (18.12.2026)
+- [`export_data()`](https://s3rdia.github.io/qol/reference/import_export.md),
+  [`export_multi()`](https://s3rdia.github.io/qol/reference/import_export.md):
+  New `header` parameter can add a single character steing or a
+  multiline header on top of CSV or TXT files. (20.12.2026)
+
+#### Changed functionality
+
+- [`discrete_format()`](https://s3rdia.github.io/qol/reference/formats.md):
+  If the `.copy` keyword is used in combination with the `as_character`
+  parameter then values ​​that are shorter than the maximum number of
+  digits are padded with zeros. (20.12.2026)
 
 ### Fixed
 

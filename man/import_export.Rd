@@ -32,7 +32,8 @@ export_data(
   outfile,
   separator = ";",
   decimal = ",",
-  var_names = TRUE
+  var_names = TRUE,
+  header = NULL
 )
 
 export_multi(
@@ -41,7 +42,8 @@ export_multi(
   into_sheets = TRUE,
   separator = NULL,
   decimal = ",",
-  var_names = TRUE
+  var_names = TRUE,
+  header = NULL
 )
 }
 \arguments{
@@ -68,6 +70,12 @@ them. If FALSE, returns all data frames in a list.}
 \item{data_frame}{A data frame to export.}
 
 \item{outfile}{Full file path with extension. Allowed extensions are ".csv", ".txt" and ".xlsx".}
+
+\item{header}{Optional character string/vector to prepend to CSV/TXT exports. A
+character vector is written as multiple lines. Headers are ignored for XLSX exports.
+In \code{\link[=export_multi]{export_multi()}} a list of headers can be supplied, one per exported file. If
+fewer headers than files are provided, the last header is reused for the remaining
+files. Macro variables are resolved before export.}
 
 \item{out_path}{The file path where to save the exported files.}
 

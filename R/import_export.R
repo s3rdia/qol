@@ -456,6 +456,12 @@ detect_encoding <- function(infile){
 #' [export_data()]: A wrapper for [data.table::fwrite()] and [openxlsx2::wb_save()],
 #' providing basic export functionality with minimal code.
 #'
+#' @param header Optional character string/vector to prepend to CSV/TXT exports. A
+#' character vector is written as multiple lines. Headers are ignored for XLSX exports.
+#' In [export_multi()] a list of headers can be supplied, one per exported file. If
+#' fewer headers than files are provided, the last header is reused for the remaining
+#' files. Macro variables are resolved before export.
+#'
 #' @examples
 #' # Example data frame
 #' my_data <- dummy_data(100)
@@ -477,7 +483,8 @@ export_data <- function(data_frame,
                         outfile,
                         separator = ";",
                         decimal   = ",",
-                        var_names = TRUE){
+                        var_names = TRUE,
+                        header    = NULL){
     print_start_message(suppress = TRUE)
 
     ###########################################################################
@@ -572,11 +579,24 @@ export_data <- function(data_frame,
     # Export
     ###########################################################################
 
-        data_frame |> data.table::fwrite(file = outfile,
-                                         sep  = separator,
-                                         dec  = decimal,
+        with_header <- !is.null(header)
+
+        if (with_header){
+            # Write header (with UTF-8 BOM for consistency with fwrite) and append data
+            header <- apply_macro(as.character(header))
+
+            connection <- file(outfile, open = "wb")
+            writeBin(charToRaw("\ufeff"), connection)
+            writeLines(enc2utf8(header), con = connection, sep = "\n", useBytes = TRUE)
+            close(connection)
+        }
+
+        data_frame |> data.table::fwrite(file      = outfile,
+                                         sep       = separator,
+                                         dec       = decimal,
                                          col.names = var_names,
-                                         bom  = TRUE)
+                                         append    = with_header,
+                                         bom       = !with_header)
     }
     # xlsx
     else if (extension == "xlsx"){
@@ -646,8 +666,24 @@ export_multi <- function(file_list,
                          into_sheets = TRUE,
                          separator   = NULL,
                          decimal     = ",",
-                         var_names   = TRUE){
+                         var_names   = TRUE,
+                         header      = NULL){
     print_start_message()
+
+    # Headers are only supported for CSV/TXT exports
+    headers <- list()
+
+    if (!is.null(header) && !is.null(separator)){
+        if (!is.list(header)){
+            header <- list(header)
+        }
+
+        headers <- lapply(header, as.character)
+
+        if (length(headers) > length(file_list)){
+            print_message("NOTE", "More <header> entries than files were provided. Excess headers will be ignored.")
+        }
+    }
 
     if (into_sheets && is.null(separator)){
         wb <- openxlsx2::wb_workbook()
@@ -662,6 +698,12 @@ export_multi <- function(file_list,
 
         # For CSV files just do a simple export
         if (!is.null(separator)){
+            this_header <- NULL
+
+            if (length(headers) > 0){
+                this_header <- headers[[min(i, length(headers))]]
+            }
+
             extension <- tolower(tools::file_ext(filename))
 
             if (!extension %in% c("csv", "txt")){
@@ -676,7 +718,8 @@ export_multi <- function(file_list,
                                          outfile   = paste0(out_path, "/", filename),
                                          separator = separator,
                                          decimal   = decimal,
-                                         var_names = var_names))
+                                         var_names = var_names,
+                                         header    = this_header))
         }
         # For XLSX files there are two possible path to go
         else{

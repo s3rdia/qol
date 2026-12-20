@@ -178,6 +178,110 @@ export_multi(export_list, tempdir())
 
 expect_true(file.exists(file), info = "Multi sheet export into one XLSX file works correctly")
 
+# CSV export with header (character string) works correctly
+temp_file <- tempfile(fileext = ".csv")
+on.exit(unlink(temp_file), add = TRUE)
+
+export_df |> export_data(temp_file, header = "My header line")
+
+lines <- readLines(temp_file, encoding = "UTF-8")
+
+expect_equal(lines[1], "My header line", info = "CSV export with header (character string) works correctly")
+expect_true(any(grepl("id;", lines, fixed = TRUE)), info = "CSV export with header (character string) works correctly")
+
+
+# CSV export with header vector is collapsed with newlines
+temp_file <- tempfile(fileext = ".csv")
+on.exit(unlink(temp_file), add = TRUE)
+
+export_df |> export_data(temp_file, header = c("Line 1", "Line 2"))
+
+lines <- readLines(temp_file, encoding = "UTF-8")
+
+expect_equal(lines[1], "Line 1", info = "CSV export with header vector is collapsed with newlines")
+expect_equal(lines[2], "Line 2", info = "CSV export with header vector is collapsed with newlines")
+
+
+# Non-character CSV header is converted to character
+temp_file <- tempfile(fileext = ".csv")
+on.exit(unlink(temp_file), add = TRUE)
+
+export_df |> export_data(temp_file, header = c(2026, 2027))
+
+lines <- readLines(temp_file, encoding = "UTF-8")
+
+expect_equal(lines[1], "2026", info = "Non-character CSV header is converted to character")
+expect_equal(lines[2], "2027", info = "Non-character CSV header is converted to character")
+
+
+# Header resolves macros
+temp_file <- tempfile(fileext = ".csv")
+on.exit(unlink(temp_file), add = TRUE)
+
+report_year <- 2026
+export_df |> export_data(temp_file, header = "Report &report_year")
+
+lines <- readLines(temp_file, encoding = "UTF-8")
+
+expect_equal(lines[1], "Report 2026", info = "Header resolves macros")
+
+
+# Multi export with per-file headers (CSV)
+file1 <- file.path(tempdir(), "header_first.csv")
+file2 <- file.path(tempdir(), "header_second.csv")
+on.exit(unlink(c(file1, file2)), add = TRUE)
+
+export_list_header <- list(header_first = export_df, header_second = export_df)
+export_multi(export_list_header, tempdir(), separator = ";", header = list("Header A", c("Header", "B")))
+
+lines1 <- readLines(file1, encoding = "UTF-8")
+lines2 <- readLines(file2, encoding = "UTF-8")
+
+expect_equal(lines1[1], "Header A", info = "Multi export with per-file headers (CSV)")
+expect_equal(lines2[1], "Header",   info = "Multi export with per-file headers (CSV)")
+expect_equal(lines2[2], "B",        info = "Multi export with per-file headers (CSV)")
+
+
+# Multi export converts non-character headers
+export_multi(export_list_header, tempdir(), separator = ";", header = 2026)
+
+lines1 <- readLines(file1, encoding = "UTF-8")
+lines2 <- readLines(file2, encoding = "UTF-8")
+
+expect_equal(lines1[1], "2026", info = "Multi export converts non-character headers")
+expect_equal(lines2[1], "2026", info = "Multi export converts non-character headers")
+
+
+# Multi export reuses last header when there are fewer headers than files
+file1 <- file.path(tempdir(), "reuse_first.csv")
+file2 <- file.path(tempdir(), "reuse_second.csv")
+file3 <- file.path(tempdir(), "reuse_third.csv")
+on.exit(unlink(c(file1, file2, file3)), add = TRUE)
+
+export_list_reuse <- list(reuse_first = export_df, reuse_second = export_df, reuse_third = export_df)
+export_multi(export_list_reuse, tempdir(), separator = ";", header = list("Only header"))
+
+lines1 <- readLines(file1, encoding = "UTF-8")
+lines2 <- readLines(file2, encoding = "UTF-8")
+lines3 <- readLines(file3, encoding = "UTF-8")
+
+expect_equal(lines1[1], "Only header", info = "Multi export reuses last header when there are fewer headers than files")
+expect_equal(lines2[1], "Only header", info = "Multi export reuses last header when there are fewer headers than files")
+expect_equal(lines3[1], "Only header", info = "Multi export reuses last header when there are fewer headers than files")
+
+
+# Multi export throws a note when there are more headers than files
+file1 <- file.path(tempdir(), "n_first.csv")
+on.exit(unlink(file1), add = TRUE)
+
+export_list <- list(first = export_df)
+
+export_multi(export_list, tempdir(), separator = ";", header = list("H1", "H2"))
+
+expect_message(print_stack_as_messages("NOTE"), "More <header> entries than files were provided. Excess headers will be ignored.",
+               info = "Multi export throws a note when there are more headers than files")
+
+
 ###############################################################################
 # Import
 ###############################################################################
