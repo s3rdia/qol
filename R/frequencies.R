@@ -1481,15 +1481,9 @@ format_freq_excel <- function(wb,
                 col_index <- col_index + 1
             }
 
-            # Draw inner table cells as heat map with conditional formatting
-            if (style[["as_heatmap"]]){
-                #-----------------------------------------------------------------#
-                monitor_df <- monitor_df |> monitor_next("Excel format heatmap", "Format", monitor = monitor)
-                #-----------------------------------------------------------------#
-                if (is.null(by_info)){ print_step("MINOR", "[variable]: Add heatmap", variable = variable) }
-
-                # First exclude the total value, if present, otherwise heat map won't
-                # work, because total will always be the highest value.
+            # First exclude the total value, if present, otherwise heat map won't
+            # work, because total will always be the highest value.
+            if (style[["as_heatmap"]] || !is.null(style[["conditional_formatting"]])){
                 if (!var_is_multilabel){
                     old_number <- max(2, as.numeric(sub(".*(\\d+)$", "\\1", freq_ranges[["freq_col_ranges1"]])))
                     new_range  <- sub(paste0(old_number, "$"), old_number - 1, freq_ranges[["freq_col_ranges1"]])
@@ -1498,11 +1492,29 @@ format_freq_excel <- function(wb,
                     new_range <- freq_ranges[["freq_col_ranges1"]]
                 }
 
-                wb$add_conditional_formatting(dims  = new_range,
-                                              style = c(style[["heatmap_low_color"]],
-                                                        style[["heatmap_middle_color"]],
-                                                        style[["heatmap_high_color"]]),
-                                              type  = "colorScale")
+                # Apply user defined conditional formatting on the same range as the heatmap
+                if (!is.null(style[["conditional_formatting"]])){
+                    #-------------------------------------------------------------#
+                    monitor_df <- monitor_df |> monitor_next("Excel conditional formatting", "Format", monitor = monitor)
+                    #-------------------------------------------------------------#
+                    if (is.null(by_info)){ print_step("MINOR", "[variable]: Add conditional formatting", variable = variable) }
+
+                    wb <- apply_conditional_formatting(wb, new_range, style)
+                }
+
+                # Draw inner table cells as heat map with conditional formatting
+                if (style[["as_heatmap"]]){
+                    #-------------------------------------------------------------#
+                    monitor_df <- monitor_df |> monitor_next("Excel format heatmap", "Format", monitor = monitor)
+                    #-------------------------------------------------------------#
+                    if (is.null(by_info)){ print_step("MINOR", "[variable]: Add heatmap", variable = variable) }
+
+                    wb$add_conditional_formatting(dims  = new_range,
+                                                  style = c(style[["heatmap_low_color"]],
+                                                            style[["heatmap_middle_color"]],
+                                                            style[["heatmap_high_color"]]),
+                                                  type  = "colorScale")
+                }
             }
         }
 

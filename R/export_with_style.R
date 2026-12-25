@@ -466,6 +466,16 @@ format_df_excel <- function(wb,
             }
         }
 
+        # Apply user defined conditional formatting on the same range as the heatmap
+        if (!is.null(style[["conditional_formatting"]])){
+            #-----------------------------------------------------------------#
+            monitor_df <- monitor_df |> monitor_next("Excel conditional formatting", "Format", monitor = monitor)
+            #-----------------------------------------------------------------#
+            print_step("MINOR", "Add conditional formatting")
+
+            wb <- apply_conditional_formatting(wb, df_ranges[["table_range"]], style)
+        }
+
         # Draw inner table cells as heat map with conditional formatting
         if (style[["as_heatmap"]]){
             #-----------------------------------------------------------------#

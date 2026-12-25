@@ -25,6 +25,10 @@
   [`export_multi()`](https://s3rdia.github.io/qol/reference/import_export.md):
   New `header` parameter can add a single character steing or a
   multiline header on top of CSV or TXT files. (20.12.2026)
+- [`excel_output_style()`](https://s3rdia.github.io/qol/reference/excel_output_style.md):
+  New parameter `conditional_formatting` colors table values by rule
+  (exact values, vectors, comparisons like `<=25`, or `between:x,y`
+  bounds) in the same regions as the heatmap. (25.12.2026)
 
 #### Changed functionality
 

@@ -11,6 +11,7 @@ Last CRAN release was on 12.12.2026.
 * `load_file_multi()`: New parameter `reverse` reads in the provided files in reverse order. A `keep_list` assigned per file is reversed as well.
 * `monitor_start()`, `monitor_end()`, `monitor_next()`: New `monitor` parameter decides whether to keep track of time stamps or to skip them.
 * `export_data()`, `export_multi()`: New `header` parameter can add a single character steing or a multiline header on top of CSV or TXT files.
+* `excel_output_style()`: New parameter `conditional_formatting` colors table values by rule (exact values, vectors, comparisons like `<=25`, or `between:x,y` bounds) in the same regions as the heatmap.
 
 ### Changed functionality
 

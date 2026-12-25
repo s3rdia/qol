@@ -72,6 +72,7 @@ excel_output_style(
   heatmap_low_color = "F8696B",
   heatmap_middle_color = "FFFFFF",
   heatmap_high_color = "63BE7B",
+  conditional_formatting = NULL,
   box_back_color = "FFFFFF",
   box_font_color = "000000",
   box_font_size = 9,
@@ -382,6 +383,15 @@ excel_output_style(
 
   The color for high values in the conditional formatting.
 
+- conditional_formatting:
+
+  NULL by default. Pass a named list where the names are 6 character hex
+  color codes without "#" and the elements are the rules which cells
+  should receive that background color. Rules can be single values,
+  vectors of values, comparisons like "\<=3" or bounds like
+  "between:3,5". The rules are applied to the same regions as the
+  heatmap. See the "Conditional formatting" section below for examples.
+
 - box_back_color:
 
   Background color of the left box in table header.
@@ -545,6 +555,37 @@ for the different table parts and everything else is handled by the
 functions capable of using styles.
 
 The concept basically is: design over complex calculations.
+
+## Conditional formatting
+
+With `conditional_formatting` you can color individual values or groups
+of values inside the table body. Pass a named list whose names are 6
+character hex color codes without "#". The rules apply to the same
+regions as the heatmap (`heatmap_region`), and they take precedence over
+a heatmap color scale when both are active.
+
+Supported rules:
+
+- A single number or text: colors cells equal to that value (e.g. `3` or
+  `"yes"`).
+
+- A vector of numbers or texts: colors all of these values (e.g.
+  `c(1, 3, 5)` or `c("yes", "maybe")`).
+
+- A comparison rule: `"<=3"`, `">=10"`, `"<5"`, `">2"`, `"=yes"`,
+  `"!=no"`.
+
+- Values between two bounds: `"between:3,5"`.
+
+    excel_style <- excel_output_style(
+        conditional_formatting = list(
+            "FF0000" = "<=3",               # color values <= 3 red
+            "FFFF00" = 5,                   # color the value 5 yellow
+            "00FF00" = "between:4,6",       # color values between 4 and 6 green
+            "0000FF" = c(1, 8, 10),         # color these values blue
+            "FF00FF" = c("yes", "maybe")    # color these texts magenta
+        )
+    )
 
 ## See also
 

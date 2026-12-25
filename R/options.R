@@ -86,7 +86,8 @@ set_style_options <- function(..., save_file = NULL){
                 "toc_background_color", "toc_inner_back_color", "toc_border_color", "toc_header_font_color", "toc_subheader_font_color",
                 "toc_other_font_color")
 
-    can_be_null <- c("save_path", "file", "title_heights", "header_heights", "subheader_heights", "table_heights", "footnote_heights")
+    can_be_null <- c("save_path", "file", "title_heights", "header_heights", "subheader_heights", "table_heights", "footnote_heights",
+                     "conditional_formatting")
 
     flag_display_message <- FALSE
 
@@ -106,6 +107,13 @@ set_style_options <- function(..., save_file = NULL){
                                        "Option will be omitted."), style_option = style_option)
             style_list[[style_option]] <- NULL
         }
+        else if (style_option == "conditional_formatting" && !is.null(value) &&
+                 (!is.list(value) || is.null(names(value)) ||
+                  !all(grepl("^[A-Fa-f0-9]{6}$", names(value))))){
+            print_message("WARNING", c("'conditional_formatting' must be a named list with 6 character hex color codes as names.",
+                                       "Option will be omitted."), style_option = style_option)
+            style_list[[style_option]] <- NULL
+        }
         else if (style_option %in% logicals && !all(is.logical(value))){
             print_message("WARNING", "'[style_option]' must be <logical>. Option will be omitted.", style_option = style_option)
             style_list[[style_option]] <- NULL
@@ -122,7 +130,7 @@ set_style_options <- function(..., save_file = NULL){
             print_message("WARNING", "'[style_option]' must be a 6 character <hex code>. Option will be omitted.", style_option = style_option)
             style_list[[style_option]] <- NULL
         }
-        else if (!style_option %in% c(number_numerics, number_characters, logicals, numerics, characters, colors)){
+        else if (!style_option %in% c(number_numerics, number_characters, logicals, numerics, characters, colors, "conditional_formatting")){
             print_message("WARNING", c("'[style_option]' is not a valid style option. See 'excel_output_style()' and 'number_format_style()'",
                                        "for valid function parameters. Option will be omitted."), style_option = style_option)
             style_list[[style_option]] <- NULL

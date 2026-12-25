@@ -323,22 +323,22 @@ get_heatmap_region_ranges <- function(any_ranges, any_tab, style){
     cat_width    <- any_ranges[["cat_col.width"]]
 
     # The whole table body is used as is
-    if (region == "table" || length(table_range) == 0L ||
+    if (region == "table" || length(table_range) == 0 ||
         is.null(table_length) || is.null(table_width) || is.null(cat_width) ||
-        table_length == 0L || table_width <= cat_width){
+        table_length == 0 || table_width <= cat_width){
         return(table_range)
     }
 
     # Get the bounds of the numeric table body
     from_row <- any_ranges[["table.row"]]
-    to_row   <- from_row + table_length - 1L
+    to_row   <- from_row + table_length - 1
     from_col <- any_ranges[["header.column"]] + cat_width
-    to_col   <- from_col + table_width - cat_width - 1L
+    to_col   <- from_col + table_width - cat_width - 1
 
     # Subheader rows mark by-variable group breaks and are not part of the
     # actual table body, so they never receive a heatmap scale.
     subheader_rows <- as.integer(style[["subheader_rows"]])
-    subheader_rows <- subheader_rows[subheader_rows >= 1L & subheader_rows <= table_length]
+    subheader_rows <- subheader_rows[subheader_rows >= 1 & subheader_rows <= table_length]
 
     # Collect the row and column bounds for every range. The actual Excel
     # ranges are created afterwards in one mapply call.
@@ -351,7 +351,7 @@ get_heatmap_region_ranges <- function(any_ranges, any_tab, style){
                      },
                      # Heatmap per single table row, skipping subheader rows
                      "row" = {
-                         rows <- from_row + setdiff(seq_len(table_length), subheader_rows) - 1L
+                         rows <- from_row + setdiff(seq_len(table_length), subheader_rows) - 1
 
                          list(r1 = rows, c1 = from_col, r2 = rows, c2 = to_col)
                      },
@@ -360,41 +360,41 @@ get_heatmap_region_ranges <- function(any_ranges, any_tab, style){
                          block_lengths <- any_ranges[["block_lengths"]]
 
                          if (is.null(block_lengths)){
-                             data_names    <- names(any_tab)[seq.int(cat_width + 1L, collapse::fncol(any_tab))]
+                             data_names    <- names(any_tab)[seq.int(cat_width + 1, collapse::fncol(any_tab))]
                              root_names    <- sub("^([^_]+_[^_]+)_.*$", "\\1", data_names)
                              block_lengths <- rle(root_names)[["lengths"]]
                          }
 
-                         c1 <- from_col + c(0L, cumsum(block_lengths)[-length(block_lengths)])
+                         c1 <- from_col + c(0, cumsum(block_lengths)[-length(block_lengths)])
 
-                         list(r1 = from_row, c1 = c1, r2 = to_row, c2 = c1 + block_lengths - 1L)
+                         list(r1 = from_row, c1 = c1, r2 = to_row, c2 = c1 + block_lengths - 1)
                      },
                      # Heatmap per block of the first row header variable
                      "row_block" = {
                          header_cols <- seq_len(min(cat_width, collapse::fncol(any_tab)))
                          header_cols <- header_cols[!names(any_tab)[header_cols] %in% c("row.label", "BY", "by_vars")]
 
-                         if (length(header_cols) == 0L){
+                         if (length(header_cols) == 0){
                              return(table_range)
                          }
 
-                         first_header <- as.character(any_tab[[header_cols[1L]]])
+                         first_header <- as.character(any_tab[[header_cols[1]]])
 
-                         if (length(first_header) == 0L){
+                         if (length(first_header) == 0){
                              return(table_range)
                          }
 
-                         breaks <- which(first_header[-1L] != first_header[-length(first_header)]) + 1L
-                         starts <- sort(unique(c(1L, breaks, subheader_rows, subheader_rows + 1L)))
-                         starts <- starts[starts >= 1L & starts <= table_length]
-                         ends   <- c(starts[-1L] - 1L, table_length)
+                         breaks <- which(first_header[-1] != first_header[-length(first_header)]) + 1
+                         starts <- sort(unique(c(1, breaks, subheader_rows, subheader_rows + 1)))
+                         starts <- starts[starts >= 1 & starts <= table_length]
+                         ends   <- c(starts[-1] - 1, table_length)
 
                          # Drop single-row segments that consist solely of a subheader row
                          keep <- !(starts == ends & starts %in% subheader_rows)
 
-                         list(r1 = from_row + starts[keep] - 1L,
+                         list(r1 = from_row + starts[keep] - 1,
                               c1 = from_col,
-                              r2 = from_row + ends[keep] - 1L,
+                              r2 = from_row + ends[keep] - 1,
                               c2 = to_col)
                      })
 
@@ -408,6 +408,112 @@ get_heatmap_region_ranges <- function(any_ranges, any_tab, style){
 }
 
 
+#' Apply Conditional Formatting Rules To Excel Ranges
+#'
+#' @description
+#' Applies the color rules from the "conditional_formatting" style option to the
+#' given Excel ranges.
+#'
+#' @param wb The workbook to modify.
+#' @param cell_ranges One or more Excel ranges.
+#' @param style A list containing the styling elements.
+#'
+#' @return
+#' Returns the modified workbook.
+#'
+#' @noRd
+apply_conditional_formatting <- function(wb, cell_ranges, style){
+    # Named list: names are hex colors, elements are the rules for that color
+    color_rules <- style[["conditional_formatting"]]
+    cell_ranges <- as.character(cell_ranges)
+    cell_ranges <- cell_ranges[!is.na(cell_ranges) & nzchar(cell_ranges)]
+
+    if (is.null(color_rules) || length(color_rules) == 0 || length(cell_ranges) == 0){
+        return(wb)
+    }
+
+    # Excel formulas compare text only if it is wrapped in quotes
+    quote_formula_value <- function(values){
+        values    <- as.character(values)
+        is_number <- !is.na(suppressWarnings(as.numeric(values))) |
+                     toupper(values) %in% c("TRUE", "FALSE")
+
+        ifelse(is_number, values, paste0('"', values, '"'))
+    }
+
+    # Every range receives every color rule
+    for (cell_range in cell_ranges){
+        # Top left cell of the range. Every relative formula refers to it.
+        top_left_cell <- strsplit(cell_range, ":")[[1]][1]
+
+        for (color_index in seq_along(color_rules)){
+            hex_color   <- names(color_rules)[color_index]
+            match_rules <- color_rules[[color_index]]
+
+            # Skip empty or missing rules
+            if (is.null(match_rules) || anyNA(match_rules)){
+                next
+            }
+
+            # Differential fill style for this color, registered once per workbook
+            dxf_style_name <- paste0("qol_cf_", tolower(hex_color))
+
+            if (is.null(wb$styles_mgr$dxf) || !dxf_style_name %in% wb$styles_mgr$dxf$name){
+                wb$add_dxfs_style(name    = dxf_style_name,
+                                  bg_fill = openxlsx2::wb_color(hex = hex_color))
+            }
+
+            # Bounds like "between:3,5" -> native between rule with two numeric bounds
+            if (is.character(match_rules) && length(match_rules) == 1){
+                bounds <- regmatches(match_rules, regexec("^between:\\s*(-?[0-9.]+)\\s*,\\s*(-?[0-9.]+)$",
+                                                          match_rules))[[1]]
+            }
+            else{
+                bounds <- character()
+            }
+
+            cf_spec <- NULL
+
+            if (length(bounds) == 3){
+                cf_spec <- list(type = "between", rule = as.numeric(bounds[2:3]))
+            }
+
+            # Comparison like "<=4" becomes an expression anchored to the top left cell
+            else if (is.character(match_rules) && length(match_rules) == 1 &&
+                     grepl("^(>=|<=|!=|==|>|<|=)", match_rules)){
+                operator  <- regmatches(match_rules, regexpr("^(>=|<=|!=|==|>|<|=)", match_rules))
+                comparand <- sub("^(>=|<=|!=|==|>|<|=)", "", match_rules)
+
+                cf_spec <- list(type = "expression",
+                                rule = paste0(top_left_cell, operator, quote_formula_value(comparand)))
+            }
+            # Exact matches: a single value or a vector of values, e.g. 3 or c(1, 3, 5)
+            else{
+                conditions <- paste0(top_left_cell, "=", quote_formula_value(match_rules))
+
+                cf_spec <- list(type = "expression",
+                                rule = if (length(conditions) == 1){
+                                    conditions
+                                }
+                                else{
+                                    paste0("OR(", paste(conditions, collapse = ","), ")")
+                                })
+            }
+
+            wb$add_conditional_formatting(dims  = cell_range,
+                                          rule  = cf_spec[["rule"]],
+                                          style = dxf_style_name,
+                                          type  = cf_spec[["type"]])
+        }
+    }
+
+    wb
+}
+
+
+###############################################################################
+# Header merging
+###############################################################################
 #' Merge Column Header Labels With The Same Name
 #'
 #' @description
@@ -1809,6 +1915,12 @@ split_up_ranges <- function(range){
 #' @param heatmap_low_color The color for lower values in the conditional formatting.
 #' @param heatmap_middle_color The color for middle values in the conditional formatting.
 #' @param heatmap_high_color The color for high values in the conditional formatting.
+#' @param conditional_formatting NULL by default. Pass a named list where the names
+#' are 6 character hex color codes without "#" and the elements are the rules which
+#' cells should receive that background color. Rules can be single values, vectors of
+#' values, comparisons like "<=3" or bounds like "between:3,5".
+#' The rules are applied to the same regions as the heatmap. See the
+#' "Conditional formatting" section below for examples.
 #' @param box_back_color Background color of the left box in table header.
 #' @param box_font_color Font color of the left box in table header.
 #' @param box_font_size Font size of the left box in table header.
@@ -1861,6 +1973,32 @@ split_up_ranges <- function(range){
 #' else is handled by the functions capable of using styles.
 #'
 #' The concept basically is: design over complex calculations.
+#'
+#' @section Conditional formatting:
+#' With `conditional_formatting` you can color individual values or groups of
+#' values inside the table body. Pass a named list whose names are 6 character
+#' hex color codes without "#". The rules apply to the same regions as the
+#' heatmap (`heatmap_region`), and they take precedence over a heatmap color
+#' scale when both are active.
+#'
+#' Supported rules:
+#' * A single number or text: colors cells equal to that value (e.g. `3` or `"yes"`).
+#' * A vector of numbers or texts: colors all of these values (e.g. `c(1, 3, 5)`
+#'   or `c("yes", "maybe")`).
+#' * A comparison rule: `"<=3"`, `">=10"`, `"<5"`, `">2"`, `"=yes"`, `"!=no"`.
+#' * Values between two bounds: `"between:3,5"`.
+#'
+#' ```r
+#' excel_style <- excel_output_style(
+#'     conditional_formatting = list(
+#'         "FF0000" = "<=3",               # color values <= 3 red
+#'         "FFFF00" = 5,                   # color the value 5 yellow
+#'         "00FF00" = "between:4,6",       # color values between 4 and 6 green
+#'         "0000FF" = c(1, 8, 10),         # color these values blue
+#'         "FF00FF" = c("yes", "maybe")    # color these texts magenta
+#'     )
+#' )
+#' ```
 #'
 #' @return
 #' Returns a list of named style options.
@@ -1948,6 +2086,7 @@ excel_output_style <- function(save_path                = NULL,
                                heatmap_low_color        = "F8696B",
                                heatmap_middle_color     = "FFFFFF",
                                heatmap_high_color       = "63BE7B",
+                               conditional_formatting   = NULL,
                                box_back_color           = "FFFFFF",
                                box_font_color           = "000000",
                                box_font_size            = 9,

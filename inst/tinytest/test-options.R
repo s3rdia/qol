@@ -241,6 +241,32 @@ set_style_options(heatmap_region = "table_column")
 expect_warning(print_stack_as_messages("WARNING"), "'heatmap_region' must be one of", info = "Warning on setting invalid heatmap region in global options")
 
 
+# Set and reset conditional formatting in global options
+set_style_options(conditional_formatting = list("FF0000" = "<=3"))
+
+expect_equal(get_style_options()[["conditional_formatting"]], list("FF0000" = "<=3"),
+             info = "Set and reset conditional formatting in global options")
+
+set_style_options(conditional_formatting = NULL)
+
+expect_equal(get_style_options()[["conditional_formatting"]], NULL,
+             info = "Set and reset conditional formatting in global options")
+
+set_style_options(conditional_formatting = list("FF0000" = "<=3", "00FF00" = ">=5"))
+
+expect_equal(length(get_style_options()[["conditional_formatting"]]), 2,
+             info = "Set and reset conditional formatting in global options")
+
+set_style_options(conditional_formatting = NULL)
+
+
+# Warning on setting invalid conditional formatting in global options
+set_style_options(conditional_formatting = list("not_a_color" = "<=3"))
+
+expect_warning(print_stack_as_messages("WARNING"), "'conditional_formatting' must be a named list",
+               info = "Warning on setting invalid conditional formatting in global options")
+
+
 # Warning on setting non existent style in global options
 set_style_options(test = 1)
 

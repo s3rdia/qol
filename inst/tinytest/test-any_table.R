@@ -165,6 +165,33 @@ expect_equal(result_list$workbook$worksheets[[1]]$conditionalFormatting$sqref,
              info = "any_table heatmap can scale each statistic block independently")
 
 
+# any_table conditional formatting can be applied per column
+result_list <- dummy_df |>
+    any_table(rows       = "age",
+              columns    = "sex",
+              values     = weight,
+              statistics = c("sum", "pct_group"),
+              style      = excel_output_style(heatmap_region         = "column",
+                                              conditional_formatting = list("FF0000" = "<=3")),
+              print  = FALSE)
+
+expect_equal(result_list$workbook$worksheets[[1]]$conditionalFormatting$sqref,
+             c("D6:D106", "E6:E106", "F6:F106", "G6:G106", "H6:H106", "I6:I106"),
+             info = "any_table conditional formatting can be applied per column")
+
+
+# any_table conditional formatting supports between bounds
+result_list <- dummy_df |>
+    any_table(rows    = "age",
+              columns = "sex",
+              values  = weight,
+              style   = excel_output_style(conditional_formatting = list("00FF00" = "between:20,50")),
+              print   = FALSE)
+
+expect_true(any(grepl('operator="between"', result_list$workbook$worksheets[[1]]$conditionalFormatting$cf)),
+            info = "any_table conditional formatting supports between bounds")
+
+
 # any_table with multiple titles and footnotes makes style options scale accordingly
 set_titles("Hello world1", "Hello world2", "Hello world3")
 set_footnotes("This is a footnote1", "This is a footnote2", "This is a footnote3")

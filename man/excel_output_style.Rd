@@ -67,6 +67,7 @@ excel_output_style(
   heatmap_low_color = "F8696B",
   heatmap_middle_color = "FFFFFF",
   heatmap_high_color = "63BE7B",
+  conditional_formatting = NULL,
   box_back_color = "FFFFFF",
   box_font_color = "000000",
   box_font_size = 9,
@@ -244,6 +245,13 @@ statistic block), "column" (each table column), "row" (each table row) or
 
 \item{heatmap_high_color}{The color for high values in the conditional formatting.}
 
+\item{conditional_formatting}{NULL by default. Pass a named list where the names
+are 6 character hex color codes without "#" and the elements are the rules which
+cells should receive that background color. Rules can be single values, vectors of
+values, comparisons like "<=3" or bounds like "between:3,5".
+The rules are applied to the same regions as the heatmap. See the
+"Conditional formatting" section below for examples.}
+
 \item{box_back_color}{Background color of the left box in table header.}
 
 \item{box_font_color}{Font color of the left box in table header.}
@@ -338,6 +346,35 @@ else is handled by the functions capable of using styles.
 
 The concept basically is: design over complex calculations.
 }
+\section{Conditional formatting}{
+
+With \code{conditional_formatting} you can color individual values or groups of
+values inside the table body. Pass a named list whose names are 6 character
+hex color codes without "#". The rules apply to the same regions as the
+heatmap (\code{heatmap_region}), and they take precedence over a heatmap color
+scale when both are active.
+
+Supported rules:
+\itemize{
+\item A single number or text: colors cells equal to that value (e.g. \code{3} or \code{"yes"}).
+\item A vector of numbers or texts: colors all of these values (e.g. \code{c(1, 3, 5)}
+or \code{c("yes", "maybe")}).
+\item A comparison rule: \code{"<=3"}, \code{">=10"}, \code{"<5"}, \code{">2"}, \code{"=yes"}, \code{"!=no"}.
+\item Values between two bounds: \code{"between:3,5"}.
+}
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{excel_style <- excel_output_style(
+    conditional_formatting = list(
+        "FF0000" = "<=3",               # color values <= 3 red
+        "FFFF00" = 5,                   # color the value 5 yellow
+        "00FF00" = "between:4,6",       # color values between 4 and 6 green
+        "0000FF" = c(1, 8, 10),         # color these values blue
+        "FF00FF" = c("yes", "maybe")    # color these texts magenta
+    )
+)
+}\if{html}{\out{</div>}}
+}
+
 \examples{
 # For default values
 excel_style <- excel_output_style()

@@ -1174,6 +1174,16 @@ format_cross_excel <- function(wb,
                                   num_fmt_id          = wb$styles_mgr$get_numfmt_id("pct_numfmt"))
             }
 
+            # Apply user defined conditional formatting on the same range as the heatmap
+            if (!is.null(style[["conditional_formatting"]])){
+                #-----------------------------------------------------------------#
+                monitor_df <- monitor_df |> monitor_next("Excel conditional formatting", "Format", monitor = monitor)
+                #-----------------------------------------------------------------#
+                if (is.null(by_info)){ print_step("MINOR", "[stat]: Add conditional formatting", stat = stat) }
+
+                wb <- apply_conditional_formatting(wb, cross_ranges[["table_range"]], style)
+            }
+
             # Draw inner table cells as heat map with conditional formatting
             if (style[["as_heatmap"]]){
                 #-----------------------------------------------------------------#

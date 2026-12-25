@@ -2873,6 +2873,19 @@ format_any_excel <- function(wb,
             col_index <- col_index + 1
         }
 
+        heatmap_ranges <- NULL
+
+        # Apply user defined conditional formatting on the same regions as the heatmap
+        if (!is.null(style[["conditional_formatting"]])){
+            #-----------------------------------------------------------------#
+            monitor_df <- monitor_df |> monitor_next("Excel conditional formatting", "Format", monitor = monitor)
+            #-----------------------------------------------------------------#
+            if (is.null(by_info)){ print_step("MINOR", "Add conditional formatting") }
+
+            heatmap_ranges <- get_heatmap_region_ranges(any_ranges, any_tab, style)
+            wb <- apply_conditional_formatting(wb, heatmap_ranges, style)
+        }
+
         # Draw inner table cells as heat map with conditional formatting
         if (style[["as_heatmap"]]){
             #-----------------------------------------------------------------#
@@ -2880,7 +2893,9 @@ format_any_excel <- function(wb,
             #-----------------------------------------------------------------#
             if (is.null(by_info)){ print_step("MINOR", "Add heatmap") }
 
-            heatmap_ranges <- get_heatmap_region_ranges(any_ranges, any_tab, style)
+            if (is.null(heatmap_ranges)){
+                heatmap_ranges <- get_heatmap_region_ranges(any_ranges, any_tab, style)
+            }
 
             for (heatmap_range in heatmap_ranges){
                 if (is.null(heatmap_range) || is.na(heatmap_range) || !nzchar(heatmap_range)){
